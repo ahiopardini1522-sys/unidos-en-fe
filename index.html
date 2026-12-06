@@ -406,6 +406,10 @@ h1{letter-spacing:-.03em}
       <button class="btn pri">Guardar</button></div></form>
     <div class="card"><h2 style="margin-bottom:4px">Administradores</h2><p class="meta" style="margin:0 0 12px">Pueden cambiar avisos, horarios, miembros, enseñanzas y asistencia. Tienen que entrar con esa cuenta de Google.</p><ul class="list" id="admList"></ul>
       <form id="fAdm" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><input id="admMail" type="email" required placeholder="email@gmail.com" style="flex:1 1 220px"><button class="btn pri">Agregar</button></form></div>
+    <div class="card"><h2 style="margin-bottom:4px">Versículos de ánimo</h2><p class="meta" style="margin:0 0 12px">Se muestra uno distinto cada día en el Inicio. Copialos de tu Biblia en la versión que usa el grupo. Mientras no cargues ninguno, la app usa versículos de la Reina-Valera 1909.</p>
+      <label style="margin-bottom:10px">Versión<input id="vVer" placeholder="RVR1960"></label>
+      <ul class="list" id="vList"></ul>
+      <form id="fVers" style="margin-top:12px"><div class="fs"><label>Versículo<textarea id="vT" required placeholder="Escribí el texto del versículo"></textarea></label><label>Cita<input id="vR" required placeholder="Ej.: Josué 1:9"></label><button class="btn pri">Agregar versículo</button></div></form></div>
     <div class="card"><h2 style="margin-bottom:4px">Copia de seguridad</h2><p class="meta" style="margin:0 0 14px">Baja todos los datos del grupo en un archivo: miembros, asistencia, peticiones, testimonios, enseñanzas y ajustes. Guardalo en tu celular o en Google Drive.</p><div class="acts"><button class="btn pri" type="button" id="bkJson">Descargar copia completa</button><button class="btn" type="button" id="bkTxt">Descargar resumen para leer</button></div><p class="meta" id="bkNote" style="margin:10px 0 0"></p></div>
     <form class="card" id="fCfg"><h2 style="margin-bottom:14px">Datos del grupo</h2><div class="fs">
       <label>Pastor<input id="cPas"></label>
@@ -466,9 +470,10 @@ const VERS=[
 ['Mas los que esperan a Jehová tendrán nuevas fuerzas; levantarán las alas como águilas, correrán, y no se cansarán, caminarán, y no se fatigarán.','Isaías 40:31'],
 ['La paz os dejo, mi paz os doy: no como el mundo la da, yo os la doy. No se turbe vuestro corazón, ni tenga miedo.','Juan 14:27'],
 ['Y sabemos que a los que a Dios aman, todas las cosas les ayudan a bien, es a saber, a los que conforme al propósito son llamados.','Romanos 8:28']];
-const t0=new Date();let vi=Math.floor(Date.UTC(t0.getFullYear(),t0.getMonth(),t0.getDate())/864e5)%VERS.length;
-const showV=()=>{$('#vTxt').textContent='«'+VERS[vi][0]+'»';$('#vRef').textContent=VERS[vi][1]+' · Reina-Valera 1909'};
-showV();$('#vOtro').onclick=()=>{vi=(vi+1)%VERS.length;showV()};
+const t0=new Date();const dayN=Math.floor(Date.UTC(t0.getFullYear(),t0.getMonth(),t0.getDate())/864e5);let vOff=0;
+const listaV=()=>{const c=(S.cfg.versiculos||[]).filter(v=>v&&v.t);return c.length?c.map(v=>[v.t,v.r||'',S.cfg.versionBiblia||'RVR1960']):VERS.map(v=>[v[0],v[1],'Reina-Valera 1909'])};
+const showV=()=>{const L=listaV();const v=L[((dayN+vOff)%L.length+L.length)%L.length];$('#vTxt').textContent='«'+v[0]+'»';$('#vRef').textContent=[v[1],v[2]].filter(Boolean).join(' · ')};
+showV();$('#vOtro').onclick=()=>{vOff++;showV()};
 const h=t0.getHours();$('#hello').textContent=(h<12?'Buenos días':h<20?'Buenas tardes':'Buenas noches');
 $('#today').textContent='Hoy es '+fmtLargo(ymd(t0));
 
@@ -512,7 +517,7 @@ function renderNext(){const nombre=S.cfg.nombre||'Unidos en Fe';$('#bName').text
   const horas=paisesGrupo().map(c=>PA(c)[1]+' '+horaEn(p.t,c)+' h').join(' · ');
   const diaO=fmtEn(p.t,PA(orig)[2],{weekday:'long',day:'numeric',month:'long'});
   $('#avisoBtn').href=wa('*'+nombre+'*\nLos esperamos el '+diaO+': '+p.titulo+'.\nHorario: '+horas+(meet?'\nEntrá acá: '+meet:'')+(rl.length?'\n\n'+rl.map(([k,v])=>k+': '+v).join('\n'):'')+((S.cfg.memoria||{}).texto?'\n\nVersículo para memorizar: «'+S.cfg.memoria.texto+'» '+(S.cfg.memoria.ref||''):'')+(S.cfg.lectura?'\n\nLectura para la semana: '+S.cfg.lectura:'')+(an.length?'\n\nAvisos:\n'+an.map(t=>'• '+t).join('\n'):'')+'\n\n«Mirad cuán bueno y cuán delicioso es habitar los hermanos igualmente en uno». Salmos 133:1');
-  renderMemo();
+  renderMemo();showV();renderVersAdm();
   $('#lect').innerHTML=S.cfg.lectura?'<p style="margin:0;white-space:pre-wrap">'+esc(S.cfg.lectura)+'</p>':'<div class="empty" style="padding:12px">El pastor puede dejar acá qué leer durante la semana.</div>';
   $('#anun').innerHTML=an.length?an.map(t=>'<li>'+esc(t)+'</li>').join(''):'<li class="meta">No hay avisos por ahora.</li>';
   const en=new Date(p.t+90*6e4);
@@ -703,6 +708,11 @@ $('#pollAdm').onclick=async e=>{const c=e.target.closest('[data-pcl]'),d=e.targe
 /* bienvenida */
 $('#wOk').onclick=()=>{$('#welcome').hidden=true};
 $('#fBienv').onsubmit=async e=>{e.preventDefault();if(await saveCfg({bienvenida:$('#bTxt').value.trim()}))toast('Mensaje guardado')};
+function renderVersAdm(){const L=S.cfg.versiculos||[];$('#vList').innerHTML=L.length?L.map((v,i)=>'<li><div><b>'+esc(v.r||'')+'</b><div class="meta">'+esc(v.t.length>90?v.t.slice(0,90)+'…':v.t)+'</div></div><button class="btn sm del" type="button" data-vdel="'+i+'">Quitar</button></li>').join(''):'<li class="meta">Todavía no cargaste versículos.</li>';
+  if(document.activeElement!==$('#vVer'))$('#vVer').value=S.cfg.versionBiblia||'RVR1960'}
+$('#fVers').onsubmit=async e=>{e.preventDefault();const L=[...(S.cfg.versiculos||[]),{t:$('#vT').value.trim(),r:$('#vR').value.trim()}];if(await saveCfg({versiculos:L,versionBiblia:$('#vVer').value.trim()||'RVR1960'})){e.target.reset();renderVersAdm();showV();toast('Versículo agregado')}};
+$('#vList').onclick=async e=>{const d=e.target.closest('[data-vdel]');if(!d)return;const L=[...(S.cfg.versiculos||[])];L.splice(+d.dataset.vdel,1);if(await saveCfg({versiculos:L})){renderVersAdm();showV()}};
+$('#vVer').onchange=async()=>{if(await saveCfg({versionBiblia:$('#vVer').value.trim()||'RVR1960'}))showV()};
 function renderAll(){renderYo();renderEv();renderPoll();if(document.activeElement!==$('#bTxt'))$('#bTxt').value=S.cfg.bienvenida||'';renderNext();renderInicio();renderAsis();renderOra();renderEns();renderMiem();renderAjus()}
 renderAll();
 
