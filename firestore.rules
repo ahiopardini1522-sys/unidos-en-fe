@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // CAMBIÁ este email por el tuyo (el mismo que pusiste en firebase-config.js)
+    function principal() { return 'tu-email@gmail.com'; }
+
+    function signedIn() { return request.auth != null; }
+    function email() { return signedIn() && request.auth.token.email != null ? request.auth.token.email.lower() : ''; }
+    function isAdmin() {
+      return email() != '' && (email() == principal() ||
+        (exists(/databases/$(database)/documents/config/admins) &&
+         email() in get(/databases/$(database)/documents/config/admins).data.emails));
+    }
+
+    // Datos del grupo: todos los que entran leen, solo administradores cambian
+    match /config/{doc}      { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /reuniones/{id}    { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /ensenanzas/{id}   { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /eventos/{id}      { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /encuestas/{id}    { allow read: if signedIn(); allow write: if isAdmin(); }
+
+    // Miembros: cada uno escribe solo su propia ficha; administradores, todas
+    match /miembros/{id}     { allow read: if signedIn(); allow write: if isAdmin() || (signedIn() && request.auth.uid == id); }
+
+    // Votos: cada uno solo el suyo
+    match /votos/{id}        { allow read: if signedIn(); allow write: if isAdmin() || (signedIn() && request.auth.uid == id); }
+
+    // Peticiones: todos agregan, marcan "oré" y respondidas; borrar solo administradores
+    match /peticiones/{id}   { allow read, create, update: if signedIn(); allow delete: if isAdmin(); }
+
+    // Preferencias privadas de cada persona
+    match /data/users/{uid}/{doc=**} { allow read, write: if signedIn() && request.auth.uid == uid; }
+  }
+}

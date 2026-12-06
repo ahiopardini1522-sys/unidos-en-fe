@@ -1,0 +1,15 @@
+{
+  "name": "Unidos en Fe",
+  "short_name": "Unidos en Fe",
+  "description": "Organizador del grupo de estudio bíblico Unidos en Fe",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1e3011",
+  "theme_color": "#1e3011",
+  "lang": "es",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
