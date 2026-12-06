@@ -10,4 +10,4 @@ window.FIREBASE_CONFIG = {
 };
 
 // 2) Tu email de Google: esta cuenta es el administrador principal
-window.ADMIN_PRINCIPAL = "tu-email@gmail.com".toLowerCase();
+window.ADMIN_PRINCIPAL = "ahiopardini1522@gmail.com".toLowerCase();

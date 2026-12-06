@@ -2,8 +2,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // CAMBIÁ este email por el tuyo (el mismo que pusiste en firebase-config.js)
-    function principal() { return 'tu-email@gmail.com'; }
+    // Administrador principal
+    function principal() { return 'ahiopardini1522@gmail.com'; }
 
     function signedIn() { return request.auth != null; }
     function email() { return signedIn() && request.auth.token.email != null ? request.auth.token.email.lower() : ''; }
