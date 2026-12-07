@@ -391,6 +391,16 @@ h2{font-size:16.5px;letter-spacing:-.01em}
 .vmsg{color:#cfd5c2;text-align:center;padding:40px 20px;max-width:420px;line-height:1.5}
 .file{cursor:pointer}
 .file .ver{margin-left:auto;font-size:12px;font-weight:800;color:var(--olive);background:var(--tint);border-radius:999px;padding:3px 10px;white-space:nowrap}
+
+/* ===== tema e imagen del día ===== */
+.temad{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:light-dark(#fbf3dc,#221f14);border-left:3px solid var(--gold);font-weight:700;font-size:14.5px}
+.temad span{display:block;font-size:11.5px;font-weight:700;color:var(--soft);margin-bottom:2px}
+.imgd{display:block;width:100%;max-height:280px;object-fit:cover;border-radius:14px;margin:10px 0 4px;cursor:zoom-in;box-shadow:0 8px 20px -12px rgba(0,0,0,.5);background:var(--tint)}
+.imgprev{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.imgprev img{width:120px;height:80px;object-fit:cover;border-radius:10px;box-shadow:inset 0 0 0 1px var(--line)}
+.lightbox{position:fixed;inset:0;z-index:45;background:rgba(10,12,8,.92);display:grid;place-items:center;padding:16px;cursor:zoom-out}
+.lightbox[hidden]{display:none}
+.lightbox img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
 </style>
 </head>
 <body>
@@ -556,6 +566,9 @@ h2{font-size:16.5px;letter-spacing:-.01em}
         <label>Qué es<input id="hTit" placeholder="Estudio bíblico" required></label></div>
         <button class="btn pri" style="margin-top:12px">Agregar horario</button></form></div>
     <form class="card" id="fPrep"><h2 style="margin-bottom:4px">Próxima reunión</h2><p class="meta" style="margin:0 0 14px">Se muestra en Inicio y en el aviso por WhatsApp.</p><div class="fs">
+      <label>Tema del día<input id="pTema" placeholder="Ej.: El fruto del Espíritu"></label>
+      <label>Imagen del tema (opcional)<input type="file" id="pImg" accept="image/*"></label>
+      <div class="imgprev" id="pImgPrev" hidden><img id="pImgThumb" alt=""><button class="btn sm del" type="button" id="pImgDel">Quitar imagen</button></div>
       <label>Versículo para memorizar<textarea id="pMemo" placeholder="Ej.: Lámpara es a mis pies tu palabra, y lumbrera a mi camino."></textarea></label>
       <label>Cita del versículo<input id="pMemoR" placeholder="Ej.: Salmos 119:105"></label>
       <label>Lectura de la semana<textarea id="pLect" placeholder="Ej.: Leer Romanos capítulo 8 y anotar qué versículo te habló"></textarea></label>
@@ -694,7 +707,7 @@ function renderNext(){const nombre=S.cfg.nombre||'Unidos en Fe';$('#bName').text
   const an=(S.cfg.anuncios||[]).map(a=>a.t);
   const horas=paisesGrupo().map(c=>PA(c)[1]+' '+horaEn(p.t,c)+' h').join(' · ');
   const diaO=fmtEn(p.t,PA(orig)[2],{weekday:'long',day:'numeric',month:'long'});
-  $('#avisoBtn').href=wa('*'+nombre+'*\nLos esperamos el '+diaO+': '+p.titulo+'.\nHorario: '+horas+(meet?'\nEntrá acá: '+meet:'')+(rl.length?'\n\n'+rl.map(([k,v])=>k+': '+v).join('\n'):'')+((S.cfg.memoria||{}).texto?'\n\nVersículo para memorizar: «'+S.cfg.memoria.texto+'» '+(S.cfg.memoria.ref||''):'')+(S.cfg.lectura?'\n\nLectura para la semana: '+S.cfg.lectura:'')+(an.length?'\n\nAvisos:\n'+an.map(t=>'• '+t).join('\n'):'')+'\n\n«Mirad cuán bueno y cuán delicioso es habitar los hermanos igualmente en uno». Salmos 133:1');
+  $('#avisoBtn').href=wa('*'+nombre+'*\nLos esperamos el '+diaO+': '+p.titulo+'.\nHorario: '+horas+(meet?'\nEntrá acá: '+meet:'')+(rl.length?'\n\n'+rl.map(([k,v])=>k+': '+v).join('\n'):'')+((S.cfg.memoria||{}).texto?'\n\nVersículo para memorizar: «'+S.cfg.memoria.texto+'» '+(S.cfg.memoria.ref||''):'')+(S.cfg.temaDia?'\n\nTema del día: '+S.cfg.temaDia:'')+(S.cfg.lectura?'\n\nLectura para la semana: '+S.cfg.lectura:'')+(an.length?'\n\nAvisos:\n'+an.map(t=>'• '+t).join('\n'):'')+'\n\n«Mirad cuán bueno y cuán delicioso es habitar los hermanos igualmente en uno». Salmos 133:1');
   renderMemo();showV();renderVersAdm();
   $('#lect').innerHTML=S.cfg.lectura?'<p style="margin:0;white-space:pre-wrap">'+esc(S.cfg.lectura)+'</p>':'<div class="empty" style="padding:12px">El pastor puede dejar acá qué leer durante la semana.</div>';
   $('#anun').innerHTML=an.length?an.map(t=>'<li>'+esc(t)+'</li>').join(''):'<li class="meta">No hay avisos por ahora.</li>';
@@ -1104,6 +1117,29 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
    catch(err){nota('No se pudo subir el PDF. Revisá la conexión y que las reglas de Firebase estén actualizadas.')}btn.disabled=false},true);
  document.addEventListener('click',e=>{const d=e.target.closest('[data-edel]');if(!d||d.dataset.ok!=='1')return;const x=S.ensenanzas.find(y=>y.id===d.dataset.edel);if(!x)return;
    setTimeout(()=>(x.archivos||[]).filter(a=>a.fid).forEach(a=>{for(let i=0;i<(+a.partes||1);i++)db.doc('archivos/'+a.fid+'_'+i).delete().catch(()=>{})}),800)},true)}
+
+/* tema e imagen de la próxima reunión */
+{const esArt=()=>typeof assets!=='undefined'&&!!assets;const cache={};
+ const comprimir=f=>new Promise((ok,no)=>{const im=new Image();const u=URL.createObjectURL(f);im.onload=()=>{URL.revokeObjectURL(u);const M=1400;let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,M/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>950000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u});
+ const guardar=async f=>{const d=await comprimir(f);
+   if(esArt()){const b=await (await fetch(d)).blob();const r=await assets.upload(new File([b],'tema.jpg',{type:'image/jpeg'}));return{blob:r.id}}
+   const fid='img'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await db.doc('archivos/'+fid+'_0').set({fid,i:0,n:1,d:d.split(',')[1],tipo:'image/jpeg'});return{fid}};
+ window.urlImg=async r=>{if(!r)return null;if(r.blob)return '/_blob/'+encodeURIComponent(r.blob);if(r.fid){if(cache[r.fid])return cache[r.fid];const s=await db.doc('archivos/'+r.fid+'_0').get();if(!s.exists)return null;return cache[r.fid]='data:image/jpeg;base64,'+s.data().d}return null};
+ const lb=document.createElement('div');lb.className='lightbox';lb.hidden=true;lb.innerHTML='<img alt="">';document.body.appendChild(lb);lb.onclick=()=>lb.hidden=true;
+ let shown='';
+ window.renderTemaDia=async()=>{const t=S.cfg.temaDia||'';const r=S.cfg.temaImg||null;const host=$('#nWhat');if(!host)return;
+   let box=$('#temaBox');if(!box){box=document.createElement('div');box.id='temaBox';host.after(box)}
+   const key=t+'|'+JSON.stringify(r);if(key===shown)return;shown=key;
+   box.innerHTML=(t?'<div class="temad"><span>Tema del día</span>'+esc(t)+'</div>':'');
+   const u=await urlImg(r).catch(()=>null);if(u&&shown===key){const im=document.createElement('img');im.className='imgd';im.alt=t||'Imagen del tema';im.src=u;im.onclick=()=>{lb.querySelector('img').src=u;lb.hidden=false};box.appendChild(im)}
+   const th=$('#pImgThumb');if(th){$('#pImgPrev').hidden=!u;if(u)th.src=u}
+   if(document.activeElement!==$('#pTema'))$('#pTema').value=t};
+ $('#pTema').onchange=async()=>{if(await saveCfg({temaDia:$('#pTema').value.trim()})){renderTemaDia();renderNext();toast('Tema guardado')}};
+ $('#pImg').onchange=async()=>{const f=$('#pImg').files[0];if(!f)return;if(!/^image\//.test(f.type)){toast('Elegí una imagen');return}toast('Subiendo imagen…');
+   try{const r=await guardar(f);const vieja=S.cfg.temaImg;if(await saveCfg({temaImg:r})){renderTemaDia();toast('Imagen cargada');if(vieja&&vieja.fid&&!esArt())db.doc('archivos/'+vieja.fid+'_0').delete().catch(()=>{})}}catch(e){toast('No se pudo subir la imagen')}$('#pImg').value=''};
+ $('#pImgDel').onclick=async()=>{const v=S.cfg.temaImg;if(await saveCfg({temaImg:null})){if(v&&v.fid&&!esArt())db.doc('archivos/'+v.fid+'_0').delete().catch(()=>{});renderTemaDia();toast('Imagen quitada')}};
+ setInterval(()=>renderTemaDia(),3000);renderTemaDia()}
 
 }
 </script>
