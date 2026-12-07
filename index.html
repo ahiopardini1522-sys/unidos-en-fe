@@ -304,6 +304,10 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--olive);b
 .invq{width:132px;height:132px;flex:none;background:#fff;border-radius:14px;padding:8px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line)}
 .invq img,.invq canvas{width:116px!important;height:116px!important}
 .invq:empty{display:none}
+
+/* ===== editar ===== */
+form.editando{box-shadow:0 0 0 2px var(--gold),var(--sh)}
+form.editando h2::before{content:"✎ ";color:var(--gold)}
 </style>
 </head>
 <body>
@@ -685,12 +689,12 @@ $('#rCsv').onclick=async()=>{const rs=Object.values(S.reuniones).sort((a,b)=>a.f
 /* oración */
 function renderOra(){const l=S.peticiones.filter(p=>(p.estado||'orando')===S.filtro).sort((a,b)=>(b.creado||0)-(a.creado||0));
   const pend=S.peticiones.filter(p=>p.estado!=='respondida');$('#cO').textContent='('+pend.length+')';$('#cR').textContent='('+(S.peticiones.length-pend.length)+')';
-  $('#pList').innerHTML=l.length?l.map(p=>'<div class="item"><div class="card-h" style="margin:0"><div class="who"><span class="av">'+esc(ini(p.persona))+'</span><div><b>'+esc(p.persona)+'</b><div class="meta">'+esc(p.fecha?fmtLargo(p.fecha):'')+'</div></div></div>'+(p.estado==='respondida'?'<span class="pill">Respondida'+(p.fechaResp?' el '+esc(fmtCorto(p.fechaResp)):'')+'</span>':'')+'</div><p>'+esc(p.pedido)+'</p>'+(p.testimonio?'<div class="testi"><b>Testimonio</b><p>'+esc(p.testimonio)+'</p></div>':'')+(abierto===p.id?'<div class="fs" style="margin:0 0 10px"><textarea id="tTxt" placeholder="¿Cómo respondió el Señor? (opcional)"></textarea><div class="acts"><button class="btn sm pri" data-resp="'+esc(p.id)+'">Guardar como respondida</button><button class="btn sm" data-cancel="1">Cancelar</button></div></div>':'')+'<div class="acts">'+(p.estado!=='respondida'?'<button class="btn sm" data-oro="'+esc(p.id)+'">Oré por esto'+(p.oraciones?' · '+(+p.oraciones):'')+'</button>':'')+'<button class="btn sm" data-tog="'+esc(p.id)+'">'+(p.estado==='respondida'?'Volver a orando':'Marcar como respondida')+'</button><button class="btn sm del adm" data-del="'+esc(p.id)+'">Borrar</button></div></div>').join(''):'<div class="empty">'+(S.filtro==='orando'?'No hay pedidos pendientes.':'Todavía no hay oraciones respondidas.')+'</div>';
+  $('#pList').innerHTML=l.length?l.map(p=>'<div class="item"><div class="card-h" style="margin:0"><div class="who"><span class="av">'+esc(ini(p.persona))+'</span><div><b>'+esc(p.persona)+'</b><div class="meta">'+esc(p.fecha?fmtLargo(p.fecha):'')+'</div></div></div>'+(p.estado==='respondida'?'<span class="pill">Respondida'+(p.fechaResp?' el '+esc(fmtCorto(p.fechaResp)):'')+'</span>':'')+'</div><p>'+esc(p.pedido)+'</p>'+(p.testimonio?'<div class="testi"><b>Testimonio</b><p>'+esc(p.testimonio)+'</p></div>':'')+(abierto===p.id?'<div class="fs" style="margin:0 0 10px"><textarea id="tTxt" placeholder="¿Cómo respondió el Señor? (opcional)"></textarea><div class="acts"><button class="btn sm pri" data-resp="'+esc(p.id)+'">Guardar como respondida</button><button class="btn sm" data-cancel="1">Cancelar</button></div></div>':'')+'<div class="acts">'+(p.estado!=='respondida'?'<button class="btn sm" data-oro="'+esc(p.id)+'">Oré por esto'+(p.oraciones?' · '+(+p.oraciones):'')+'</button>':'')+'<button class="btn sm" data-tog="'+esc(p.id)+'">'+(p.estado==='respondida'?'Volver a orando':'Marcar como respondida')+'</button>'+(isAdmin||(uid&&p.autor===uid)?'<button class="btn sm" type="button" data-pedit="'+esc(p.id)+'">Editar</button>':'')+'<button class="btn sm del adm" data-del="'+esc(p.id)+'">Borrar</button></div></div>').join(''):'<div class="empty">'+(S.filtro==='orando'?'No hay pedidos pendientes.':'Todavía no hay oraciones respondidas.')+'</div>';
   $('#pFil').querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c.dataset.f===S.filtro));
   $('#pShare').href=wa('*Peticiones de oración, '+(S.cfg.nombre||'Unidos en Fe')+'*\n\n'+(pend.map(p=>'• '+p.persona+': '+p.pedido).join('\n')||'No hay pedidos pendientes.')+'\n\n«Orad unos por otros». Santiago 5:16');
 }
 $('#pFil').onclick=e=>{const c=e.target.closest('button');if(c){S.filtro=c.dataset.f;renderOra()}};
-$('#fPet').onsubmit=async e=>{e.preventDefault();if(!db)return;try{await db.collection('peticiones').add({persona:$('#pPer').value.trim(),pedido:$('#pTxt').value.trim(),fecha:ymd(new Date()),estado:'orando',creado:Date.now()});e.target.reset();S.filtro='orando';toast('Petición agregada')}catch(err){toast('No se pudo guardar')}};
+$('#fPet').onsubmit=async e=>{e.preventDefault();if(!db)return;try{await db.collection('peticiones').add({persona:$('#pPer').value.trim(),pedido:$('#pTxt').value.trim(),fecha:ymd(new Date()),estado:'orando',autor:uid||'',creado:Date.now()});e.target.reset();S.filtro='orando';toast('Petición agregada')}catch(err){toast('No se pudo guardar')}};
 let abierto=null;
 $('#pList').onclick=async e=>{const t=e.target.closest('[data-tog]'),d=e.target.closest('[data-del]'),o=e.target.closest('[data-oro]'),rs=e.target.closest('[data-resp]');
   if(e.target.closest('[data-cancel]')){abierto=null;renderOra();return}
@@ -706,7 +710,7 @@ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 $('#eBus').oninput=()=>renderEns();
 function renderEns(){const q=norm($('#eBus').value.trim());const l=[...S.ensenanzas].filter(x=>!q||norm(x.titulo+' '+x.desc+' '+(x.archivos||[]).map(a=>a.nombre).join(' ')).includes(q)).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
   if(q&&!l.length){$('#eList').innerHTML='<div class="empty">No hay enseñanzas que coincidan con la búsqueda.</div>';return}
-  $('#eList').innerHTML=l.length?l.map(x=>'<div class="item"><div class="meta">'+esc(x.fecha?fmtLargo(x.fecha):'')+'</div><h2 style="margin:2px 0 4px">'+esc(x.titulo)+'</h2>'+(x.desc?'<p style="white-space:pre-wrap">'+esc(x.desc)+'</p>':'')+(x.archivos||[]).map(a=>'<a class="file" href="'+esc(/^https:\/\//.test(a.url||'')?a.url:'#')+'" target="_blank" rel="noopener">'+PDF+'<span>'+esc(a.nombre)+'</span></a>').join('')+'<div style="margin-top:10px"><button class="btn sm del adm" data-edel="'+esc(x.id)+'">Borrar</button></div></div>').join(''):'<div class="empty">Acá van a quedar los estudios del pastor con sus PDF.</div>';
+  $('#eList').innerHTML=l.length?l.map(x=>'<div class="item"><div class="meta">'+esc(x.fecha?fmtLargo(x.fecha):'')+'</div><h2 style="margin:2px 0 4px">'+esc(x.titulo)+'</h2>'+(x.desc?'<p style="white-space:pre-wrap">'+esc(x.desc)+'</p>':'')+(x.archivos||[]).map(a=>'<a class="file" href="'+esc(/^https:\/\//.test(a.url||'')?a.url:'#')+'" target="_blank" rel="noopener">'+PDF+'<span>'+esc(a.nombre)+'</span></a>').join('')+'<div style="margin-top:10px"><button class="btn sm adm" type="button" data-eedit="'+esc(x.id)+'">Editar</button> <button class="btn sm del adm" data-edel="'+esc(x.id)+'">Borrar</button></div></div>').join(''):'<div class="empty">Acá van a quedar los estudios del pastor con sus PDF.</div>';
 }
 $('#fEns').onsubmit=async e=>{e.preventDefault();if(!db)return;const btn=$('#eBtn');btn.disabled=true;
   const arch=$('#eLinks').value.split('\n').map(x=>x.trim()).filter(x=>/^https:\/\//.test(x)).map((url,i)=>({url,nombre:/drive\.google/.test(url)?'Archivo '+(i+1)+' (Google Drive)':decodeURIComponent(url.split('/').pop().split('?')[0]||'Archivo '+(i+1))}));
@@ -736,7 +740,7 @@ $('#hPais').innerHTML=optPaises('PE');
 $('#hDia').innerHTML=DIAS.map((d,i)=>'<option value="'+i+'"'+(i===5?' selected':'')+'>'+d+'</option>').join('');
 function renderAjus(){if(document.activeElement!==$('#bTxt'))$('#bTxt').value=S.cfg.bienvenida||'';const hs=S.cfg.horarios||[];$('#hList').innerHTML=hs.length?hs.map((x,i)=>'<li><div><b>'+DIAS[x.dia]+', '+esc(x.hora)+' h ('+esc(PA(x.pais||'AR')[1])+')</b><div class="meta">'+esc(x.titulo)+'</div></div><button class="btn sm del" data-hdel="'+i+'">Quitar</button></li>').join(''):'<li class="meta">Sin horarios todavía.</li>';
   const R=S.cfg.roles||{};[['#pMemo',(S.cfg.memoria||{}).texto],['#pMemoR',(S.cfg.memoria||{}).ref],['#pLect',S.cfg.lectura],['#pApe',R.apertura],['#pAla',R.alabanza],['#pCie',R.cierre]].forEach(([s,v])=>{if(document.activeElement!==$(s))$(s).value=v||''});
-  const an=S.cfg.anuncios||[];$('#aList').innerHTML=an.length?an.map((a,i)=>'<li><span>'+esc(a.t)+'</span><button class="btn sm del" type="button" data-adel="'+i+'">Quitar</button></li>').join(''):'<li class="meta">Sin avisos.</li>';
+  const an=S.cfg.anuncios||[];$('#aList').innerHTML=an.length?an.map((a,i)=>'<li><span>'+esc(a.t)+'</span><div class="acts"><button class="btn sm" type="button" data-aedit="'+i+'">Editar</button><button class="btn sm del" type="button" data-adel="'+i+'">Quitar</button></div></li>').join(''):'<li class="meta">Sin avisos.</li>';
   if(document.activeElement!==$('#cPas'))$('#cPas').value=S.cfg.pastor||'';if(document.activeElement!==$('#cMeet'))$('#cMeet').value=S.cfg.meet||''}
 const saveCfg=async patch=>{if(!db)return;S.cfg={...S.cfg,...patch};try{await db.doc('config/grupo').set(S.cfg);return true}catch(e){toast('No se pudo guardar')}};
 $('#fHor').onsubmit=async e=>{e.preventDefault();const hs=[...(S.cfg.horarios||[]),{dia:+$('#hDia').value,hora:$('#hHora').value,pais:$('#hPais').value,titulo:$('#hTit').value.trim()}];if(await saveCfg({horarios:hs})){$('#hTit').value='';toast('Horario agregado')}};
@@ -771,7 +775,7 @@ const MES3=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','d
 function evT(e){const[hh,mm]=(e.hora||'00:00').split(':').map(Number);const[y,mo,d]=e.fecha.split('-').map(Number);return zoned(y,mo-1,d,hh,mm,PA(e.pais||'AR')[2])}
 function renderEv(){const hoy=ymd(new Date());const fut=[...S.eventos].filter(e=>e.fecha>=hoy).sort((a,b)=>a.fecha.localeCompare(b.fecha));
   const row=(e,adm)=>{const d=parseYmd(e.fecha);const t=evT(e);const st=fUTC(new Date(t)),en=fUTC(new Date(t+2*3600e3));const g='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:e.titulo,dates:e.hora?st+'/'+en:e.fecha.replace(/-/g,'')+'/'+ymd(new Date(d.getTime()+864e5)).replace(/-/g,''),details:e.desc||''}).toString();
-    return '<li><div class="ev"><div class="evd"><b>'+d.getDate()+'</b><span>'+MES3[d.getMonth()]+'</span></div><div><b>'+esc(e.titulo)+'</b><div class="meta">'+esc(e.tipo||'')+(e.hora?' · '+horaEn(t,miPais)+' h (tu hora)':'')+'</div>'+(e.desc?'<div class="meta">'+esc(e.desc)+'</div>':'')+'</div></div>'+(adm?'<button class="btn sm del" type="button" data-evdel="'+esc(e.id)+'">Quitar</button>':'<a class="btn sm" href="'+esc(g)+'" target="_blank" rel="noopener">Agendar</a>')+'</li>'};
+    return '<li><div class="ev"><div class="evd"><b>'+d.getDate()+'</b><span>'+MES3[d.getMonth()]+'</span></div><div><b>'+esc(e.titulo)+'</b><div class="meta">'+esc(e.tipo||'')+(e.hora?' · '+horaEn(t,miPais)+' h (tu hora)':'')+'</div>'+(e.desc?'<div class="meta">'+esc(e.desc)+'</div>':'')+'</div></div>'+(adm?'<div class="acts"><button class="btn sm" type="button" data-evedit="'+esc(e.id)+'">Editar</button><button class="btn sm del" type="button" data-evdel="'+esc(e.id)+'">Quitar</button></div>':'<a class="btn sm" href="'+esc(g)+'" target="_blank" rel="noopener">Agendar</a>')+'</li>'};
   $('#evList').innerHTML=fut.length?fut.slice(0,5).map(e=>row(e,false)).join(''):'<li class="meta">No hay eventos especiales por ahora: ayunos, vigilias, salidas…</li>';
   $('#evAdm').innerHTML=fut.length?fut.map(e=>row(e,true)).join(''):'<li class="meta">Sin eventos próximos.</li>'}
 $('#fEv').onsubmit=async e=>{e.preventDefault();if(!db)return;try{await db.collection('eventos').add({tipo:$('#evTipo').value,titulo:$('#evTit').value.trim(),fecha:$('#evFecha').value,hora:$('#evHora').value,pais:miPais,desc:$('#evDesc').value.trim(),creado:Date.now()});e.target.reset();toast('Evento agregado')}catch(err){toast('No se pudo guardar')}};
@@ -875,6 +879,31 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  $('#invCopy').onclick=async()=>{try{await navigator.clipboard.writeText(URL_APP);toast('Link copiado')}catch(e){toast('Copialo de abajo: '+URL_APP)}};
  const qr=()=>{try{if(window.QRCode&&!$('#qr').children.length)new QRCode($('#qr'),{text:URL_APP,width:232,height:232,colorDark:'#1e3011',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){}};
  if(window.QRCode)qr();else{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=qr;document.head.appendChild(sc)}}
+
+/* editar lo cargado */
+{const K={
+ pet:{form:'#fPet',btn:'data-pedit',titulo:'Editar petición',list:()=>S.peticiones,
+   fill:p=>{$('#pPer').value=p.persona||'';$('#pTxt').value=p.pedido||''},
+   save:async(id)=>db.doc('peticiones/'+id).update({persona:$('#pPer').value.trim(),pedido:$('#pTxt').value.trim()})},
+ ens:{form:'#fEns',btn:'data-eedit',titulo:'Editar enseñanza',list:()=>S.ensenanzas,
+   fill:x=>{$('#eTit').value=x.titulo||'';$('#eFecha').value=x.fecha||'';$('#eDesc').value=x.desc||'';if($('#eLinks'))$('#eLinks').value=(x.archivos||[]).map(a=>a.url).filter(Boolean).join('\n')},
+   save:async(id)=>{const x=S.ensenanzas.find(y=>y.id===id)||{};const patch={titulo:$('#eTit').value.trim(),fecha:$('#eFecha').value,desc:$('#eDesc').value.trim()};
+     if($('#eLinks')){const prev=x.archivos||[];patch.archivos=$('#eLinks').value.split('\n').map(u=>u.trim()).filter(u=>/^https:\/\//.test(u)).map((url,i)=>prev.find(a=>a.url===url)||{url,nombre:/drive\.google/.test(url)?'Archivo '+(i+1)+' (Google Drive)':decodeURIComponent(url.split('/').pop().split('?')[0]||'Archivo '+(i+1))})}
+     return db.doc('ensenanzas/'+id).update(patch)}},
+ ev:{form:'#fEv',btn:'data-evedit',titulo:'Editar evento',list:()=>S.eventos,
+   fill:e=>{$('#evTipo').value=e.tipo||'Otro';$('#evTit').value=e.titulo||'';$('#evFecha').value=e.fecha||'';$('#evHora').value=e.hora||'';$('#evDesc').value=e.desc||''},
+   save:async(id)=>db.doc('eventos/'+id).update({tipo:$('#evTipo').value,titulo:$('#evTit').value.trim(),fecha:$('#evFecha').value,hora:$('#evHora').value,desc:$('#evDesc').value.trim()})},
+ an:{form:'#fAnun',btn:'data-aedit',titulo:null,list:()=>(S.cfg.anuncios||[]).map((a,i)=>({...a,id:String(i)})),
+   fill:a=>{$('#aTxt').value=a.t||''},
+   save:async(id)=>{const an=[...(S.cfg.anuncios||[])];an[+id]={...an[+id],t:$('#aTxt').value.trim()};if(!await saveCfg({anuncios:an}))throw 0;renderNext();renderAjus()}}};
+ const ui=(k,id)=>{const c=K[k],f=$(c.form);if(!f)return;const h=f.querySelector('h2'),b=f.querySelector('button.pri,button:not([type])');
+   if(h&&!h.dataset.orig)h.dataset.orig=h.textContent;if(b&&!b.dataset.orig)b.dataset.orig=b.textContent;
+   let cx=f.querySelector('.cancelEd');if(!cx&&b){cx=document.createElement('button');cx.type='button';cx.className='btn cancelEd';cx.textContent='Cancelar';cx.onclick=()=>{f.reset();ui(k,null);if(k==='ens'&&$('#eFecha'))$('#eFecha').value=ymd(new Date())};b.after(cx)}
+   f.dataset.edit=id||'';if(h&&c.titulo)h.textContent=id?c.titulo:h.dataset.orig;if(b)b.textContent=id?'Guardar cambios':b.dataset.orig;if(cx)cx.hidden=!id;f.classList.toggle('editando',!!id)};
+ document.addEventListener('click',e=>{for(const k in K){const el=e.target.closest('['+K[k].btn+']');if(!el)continue;const id=el.getAttribute(K[k].btn);const it=K[k].list().find(x=>String(x.id)===id);if(!it)return;
+   const f=$(K[k].form);if(f.closest('[data-tab]'))f.closest('[data-tab]').hidden=false;K[k].fill(it);ui(k,id);f.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>f.querySelector('input:not([type=hidden]),textarea')?.focus({preventScroll:true}),350);return}});
+ document.addEventListener('submit',async e=>{const f=e.target;const k=Object.keys(K).find(x=>$(K[x].form)===f);if(!k||!f.dataset.edit)return;e.preventDefault();e.stopImmediatePropagation();if(!db)return;
+   try{await K[k].save(f.dataset.edit);f.reset();ui(k,null);if(k==='ens'&&$('#eFecha'))$('#eFecha').value=ymd(new Date());toast('Cambios guardados')}catch(err){toast(isAdmin?'No se pudo guardar':'Solo los administradores pueden cambiar esto')}},true);}
 
 }
 </script>
