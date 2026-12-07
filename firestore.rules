@@ -20,6 +20,9 @@ service cloud.firestore {
     match /eventos/{id}      { allow read: if signedIn(); allow write: if isAdmin(); }
     match /encuestas/{id}    { allow read: if signedIn(); allow write: if isAdmin(); }
 
+    // PDF subidos (guardados en partes): todos leen, solo administradores suben
+    match /archivos/{id}     { allow read: if signedIn(); allow write: if isAdmin(); }
+
     // Miembros: cada uno escribe solo su propia ficha; administradores, todas
     match /miembros/{id}     { allow read: if signedIn(); allow write: if isAdmin() || (signedIn() && request.auth.uid == id); }
 
