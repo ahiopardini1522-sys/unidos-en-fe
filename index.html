@@ -308,6 +308,63 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--olive);b
 /* ===== editar ===== */
 form.editando{box-shadow:0 0 0 2px var(--gold),var(--sh)}
 form.editando h2::before{content:"✎ ";color:var(--gold)}
+
+/* ===== pulido profesional ===== */
+#v-inicio>.head{overflow:visible}
+#v-inicio>:not(.head):not([hidden]){margin-top:0!important;margin-bottom:16px!important}
+#v-inicio>.head{margin-bottom:16px}
+#v-inicio .g32:has(#chart){align-items:stretch}
+:root{--r:20px}
+.card,.kpi{border-radius:var(--r)}
+h2{font-size:16.5px;letter-spacing:-.01em}
+.card-h{margin-bottom:16px}
+.lnk{font-size:12.5px;font-weight:700;color:var(--olive);text-decoration:none;background:var(--tint);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.lnk:hover{filter:brightness(.96)}
+#v-inicio .home-row{display:grid;gap:16px;margin-bottom:16px}
+#v-inicio .g{align-items:start}
+#v-inicio .top-row{align-items:stretch}
+/* encabezado */
+#v-inicio>.head{min-height:210px}
+#v-inicio>.head .acts{align-items:center;gap:8px}
+.acctw{position:relative}
+.acct{width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:linear-gradient(160deg,#4d6e28,#2c4213);color:#fff;font:800 14px Manrope,sans-serif;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 16px -6px rgba(0,0,0,.35)}
+.acct svg{width:20px;height:20px}
+.menu{position:absolute;right:0;top:50px;z-index:15;min-width:250px;background:var(--surf);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 50px -18px rgba(20,30,10,.45);padding:8px;display:grid;gap:2px}
+.menu[hidden]{display:none}
+.menu .mhead{padding:10px 12px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.menu .mhead b{display:block;font-size:14px}
+.menu .mhead span{font-size:12.5px;color:var(--soft);overflow-wrap:anywhere}
+.menu .btn{all:unset;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer;box-sizing:border-box}
+.menu .btn:hover{background:var(--tint)}
+.menu .btn svg{width:17px;height:17px;color:var(--soft)}
+.menu .btn[hidden]{display:none}
+#v-inicio>.head .btn.inv{background:rgba(255,255,255,.85);font-weight:800}
+/* versículo */
+.verse{justify-content:center;gap:22px;padding:30px 32px}
+.verse::before{content:"“";position:absolute;left:18px;top:-18px;font:italic 160px/1 Lora,Georgia,serif;color:#d8b35a;opacity:.18}
+.verse blockquote{position:relative}
+/* próxima reunión */
+.nextc{display:flex;flex-direction:column}
+.nextc .when{font-size:clamp(24px,2.4vw,30px)}
+.nextc .acts{display:grid;gap:10px;margin-top:4px}
+#meetBtn{width:100%;min-height:50px;font-size:15.5px}
+.calrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.calrow .btn{font-size:13px;min-height:40px;padding:8px 10px;white-space:normal;text-align:center;line-height:1.2}
+.admrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;padding-top:12px;border-top:1px dashed var(--line);position:relative}
+.admrow::before{content:"Administrador";position:absolute;top:-9px;left:0;background:var(--surf);padding-right:8px;font-size:11.5px;font-weight:700;color:var(--soft)}
+.admrow .btn{font-size:13px;min-height:40px}
+.calhint{font-size:12.5px;color:var(--soft);margin:2px 0 0;line-height:1.45}
+/* registro */
+.reg{background:linear-gradient(90deg,light-dark(#eef3e6,#1d2617),light-dark(#fbf3dc,#211e14));border:0;box-shadow:var(--sh)}
+/* kpis */
+.kpi b{font-size:32px}
+@media(max-width:820px){
+ .calrow,.admrow{grid-template-columns:1fr 1fr}
+ .menu{right:-4px;min-width:230px}
+ #v-inicio>.head .acts{position:absolute;top:16px;right:16px}
+ #v-inicio>.head{padding-right:20px}
+ #v-inicio>.head h1{max-width:70%}
+}
 </style>
 </head>
 <body>
@@ -904,6 +961,34 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
    const f=$(K[k].form);if(f.closest('[data-tab]'))f.closest('[data-tab]').hidden=false;K[k].fill(it);ui(k,id);f.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>f.querySelector('input:not([type=hidden]),textarea')?.focus({preventScroll:true}),350);return}});
  document.addEventListener('submit',async e=>{const f=e.target;const k=Object.keys(K).find(x=>$(K[x].form)===f);if(!k||!f.dataset.edit)return;e.preventDefault();e.stopImmediatePropagation();if(!db)return;
    try{await K[k].save(f.dataset.edit);f.reset();ui(k,null);if(k==='ens'&&$('#eFecha'))$('#eFecha').value=ymd(new Date());toast('Cambios guardados')}catch(err){toast(isAdmin?'No se pudo guardar':'Solo los administradores pueden cambiar esto')}},true);}
+
+/* pulido: orden del inicio, menú de cuenta, tarjeta de reunión */
+{const ini=$('#v-inicio');const head=ini.querySelector('.head');const acts=head.querySelector('.acts');
+ /* menú de cuenta */
+ if(acts){const w=document.createElement('div');w.className='acctw';w.innerHTML='<button class="acct" type="button" aria-label="Mi cuenta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></button><div class="menu" hidden><div class="mhead"><b id="mName">Mi cuenta</b><span id="mMail"></span></div></div>';
+  const menu=w.querySelector('.menu');
+  [...acts.children].forEach(el=>{if(el.matches('a[href="#miem"]')){el.classList.add('inv');return}menu.appendChild(el)});
+  acts.appendChild(w);const btn=w.querySelector('.acct');
+  btn.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden};document.addEventListener('click',e=>{if(!w.contains(e.target))menu.hidden=true});
+  menu.addEventListener('click',e=>{if(e.target.closest('.btn'))setTimeout(()=>menu.hidden=true,150)});
+  const c=$('#cuenta');if(c)c.hidden=true;
+  const upd=()=>{const yo=(S.miembros||[]).find(m=>m.id===uid);$('#mName').textContent=yo?yo.nombre:'Mi cuenta';const cc=$('#cuenta');$('#mMail').textContent=(cc&&cc.textContent)||(isAdmin?'Administrador':'Miembro del grupo');
+   btn.innerHTML=yo?esc(ini2(yo.nombre)):btn.innerHTML};
+  const ini2=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+  setInterval(upd,2000);upd()}
+ /* orden del inicio */
+ const blk=sel=>{const el=ini.querySelector(sel);if(!el)return null;let n=el;while(n.parentElement&&n.parentElement!==ini)n=n.parentElement;return n.parentElement===ini?n:null};
+ const top=blk('.verse'),kp=blk('.kpis'),ch=blk('#chart'),tb=blk('#tabla')||ini.querySelector('#tabla'),rl=blk('#relojes'),ev=blk('#evList'),ts=blk('#testis');
+ if(top)top.classList.add('top-row');
+ const anchor=$('#regBanner')||head;let prev=anchor;[top,kp,ch,tb,rl,ev,ts].forEach(b=>{if(b){prev.after(b);prev=b}});
+ /* links de las tarjetas */
+ ini.querySelectorAll('.card-h a.meta').forEach(a=>{a.classList.remove('meta');a.classList.add('lnk')});
+ /* tarjeta de reunión */
+ const na=$('.nextc .acts');if(na){const cal=document.createElement('div');cal.className='calrow';const g=$('#gcalBtn'),i=$('#icsBtn');if(g){g.lastChild.textContent='Google Calendar';cal.appendChild(g)}if(i){i.textContent='Alarma en mi celular';cal.appendChild(i)}
+  const adm=document.createElement('div');adm.className='admrow adm';['#liveBtn','#avisoBtn'].forEach(s=>{const b=$(s);if(b){b.classList.remove('adm');adm.appendChild(b)}});
+  na.appendChild(cal);if(adm.children.length)na.appendChild(adm);
+  const hint=na.nextElementSibling;if(hint&&hint.tagName==='P'){hint.className='calhint';hint.innerHTML='La alarma agrega la reunión a tu calendario y te avisa el día antes, el mismo día y 30 minutos antes.';na.insertBefore(hint,adm.children.length?adm:null)}}
+}
 
 }
 </script>
