@@ -297,6 +297,13 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--olive);b
 :root[data-theme=dark] input,:root[data-theme=dark] textarea,:root[data-theme=dark] select{background:#14180f}
 :root[data-theme=dark] .reloj{background:linear-gradient(180deg,#171b14,#1d2617)}
 :root[data-theme=dark] .testis .testi{background:#221f14}
+
+/* ===== invitar ===== */
+.invite{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,var(--surf),light-dark(#fbf3dc,#1f1c12))}
+.invite>div:last-child{flex:1 1 220px}
+.invq{width:132px;height:132px;flex:none;background:#fff;border-radius:14px;padding:8px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line)}
+.invq img,.invq canvas{width:116px!important;height:116px!important}
+.invq:empty{display:none}
 </style>
 </head>
 <body>
@@ -333,7 +340,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--olive);b
 <div class="alert" id="offline" hidden>No se pudo conectar con los datos del grupo. Revisá la conexión y volvé a abrir la página.</div>
 
 <section id="v-inicio">
-  <div class="head"><div><h1 id="hello">Bienvenido</h1><p class="sub" id="today"></p></div><div class="acts"><button class="btn sm" type="button" id="notiBtn" hidden>Activar notificaciones</button><button class="btn sm temaBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="temaLbl">Modo oscuro</span></button><button class="btn sm" type="button" id="salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Cerrar sesión</button></div></div>
+  <div class="head"><div><h1 id="hello">Bienvenido</h1><p class="sub" id="today"></p></div><div class="acts"><a class="btn sm" href="#miem" onclick="setTimeout(()=>document.querySelector('.invite')?.scrollIntoView({behavior:'smooth',block:'center'}),80)">Invitar</a><button class="btn sm" type="button" id="notiBtn" hidden>Activar notificaciones</button><button class="btn sm temaBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="temaLbl">Modo oscuro</span></button><button class="btn sm" type="button" id="salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Cerrar sesión</button></div></div>
   <p class="meta" id="cuenta" style="margin:-12px 0 16px"></p>
   <div class="reg" id="regBanner" hidden><div><b>¡Bienvenido a Unidos en Fe!</b><div class="meta">Registrate para que el grupo te conozca y la app te muestre todo en tu hora.</div></div><a class="btn pri" href="#miem" id="regGo">Registrarme</a></div>
   <div class="g g32" style="margin-bottom:16px">
@@ -431,6 +438,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--olive);b
   <div class="g g32">
     <div class="card"><div class="tbl"><table><thead><tr><th>Nombre</th><th class="hide-s">Asistencia</th><th>Estado</th><th></th></tr></thead><tbody id="mList"></tbody></table></div></div>
     <div class="g" style="align-content:start">
+    <div class="card invite"><div class="invq" id="qr"></div><div><h2>Invitá a alguien al grupo</h2><p class="meta" style="margin:4px 0 12px">Que escanee el código con la cámara del celular, o mandale el link.</p><div class="acts"><a class="btn pri" id="invWa" href="#" target="_blank" rel="noopener">Invitar por WhatsApp</a><button class="btn" type="button" id="invCopy">Copiar link</button></div><p class="meta" id="invUrl" style="margin:10px 0 0;overflow-wrap:anywhere"></p></div></div>
     <form class="card" id="fYo" hidden><h2 style="margin-bottom:4px" id="yoTit">Registrate en el grupo</h2><p class="meta" style="margin:0 0 14px" id="yoSub">Tus datos quedan en la lista de miembros. En la app, tu teléfono no se le muestra al resto del grupo.</p><div class="fs">
       <label>Nombre y apellido<input id="yNom" required autocomplete="name"></label>
       <label>País<select id="yPais"></select></label>
@@ -859,6 +867,14 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  const aplicar=()=>{const v=t||root.dataset.theme||sys();root.dataset.theme=v;document.querySelectorAll('.temaLbl').forEach(e=>e.textContent=v==='dark'?'Modo claro':'Modo oscuro');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='dark'?'#0f120d':'#1e3011'};
  document.addEventListener('click',e=>{if(!e.target.closest('.temaBtn'))return;t=(root.dataset.theme==='dark')?'light':'dark';try{localStorage.setItem('ufe-tema',t)}catch(err){}aplicar()});
  aplicar()}
+
+/* invitar */
+{const URL_APP='https://ahiopardini1522-sys.github.io/unidos-en-fe/';const nombre=()=>'Mi Misterio '+(S.cfg.nombre||'Unidos en Fe');
+ $('#invUrl').textContent=URL_APP;
+ const upd=()=>{$('#invWa').href=wa('¡Hola! Te invito a sumarte a *'+nombre()+'*, nuestro grupo de estudio de la Palabra. Nos reunimos los viernes por Google Meet. Entrá a la app, registrate y te avisamos de cada reunión:\n'+URL_APP)};upd();setInterval(upd,30000);
+ $('#invCopy').onclick=async()=>{try{await navigator.clipboard.writeText(URL_APP);toast('Link copiado')}catch(e){toast('Copialo de abajo: '+URL_APP)}};
+ const qr=()=>{try{if(window.QRCode&&!$('#qr').children.length)new QRCode($('#qr'),{text:URL_APP,width:232,height:232,colorDark:'#1e3011',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){}};
+ if(window.QRCode)qr();else{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=qr;document.head.appendChild(sc)}}
 
 }
 </script>
