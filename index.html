@@ -282,6 +282,21 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--olive);b
  #mList td:last-child{grid-column:1/-1}
  #mList td:last-child .acts{justify-content:flex-start!important}
 }
+
+/* ===== tema y cuenta ===== */
+:root[data-theme=dark] .btn.pri,:root[data-theme=dark] .chip[aria-pressed=true],:root[data-theme=dark] .tabs button[aria-pressed=true]{color:#fff}
+.sidebtns{display:grid;gap:4px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+.sidebtns button{all:unset;display:flex;gap:12px;align-items:center;padding:9px 12px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer;color:#cfd8c3}
+.sidebtns button:hover{background:rgba(255,255,255,.07)}
+.sidebtns svg{width:18px;height:18px;flex:none}
+#v-inicio>.head .btn svg{width:16px;height:16px}
+@media(max-width:820px){.sidebtns{display:none}}
+:root[data-theme=dark] body{background:radial-gradient(1200px 500px at 85% -10%,#1a2013,transparent 70%),#0f120d}
+:root[data-theme=dark] .lbox,:root[data-theme=dark] .card,:root[data-theme=dark] .kpi{box-shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.6)}
+:root[data-theme=dark] #pList .item{background:#1f1c14;border-color:#2f2a1c}
+:root[data-theme=dark] input,:root[data-theme=dark] textarea,:root[data-theme=dark] select{background:#14180f}
+:root[data-theme=dark] .reloj{background:linear-gradient(180deg,#171b14,#1d2617)}
+:root[data-theme=dark] .testis .testi{background:#221f14}
 </style>
 </head>
 <body>
@@ -309,6 +324,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--olive);b
     <button data-v="ajus" class="adm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.7H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10.3 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
   </div>
   <button class="btn sm ghostside" type="button" id="instBtn" hidden style="margin:10px 8px 0;background:transparent;color:#fff;border-color:rgba(255,255,255,.35)">Instalar app</button>
+  <div class="sidebtns"><button type="button" class="temaBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="temaLbl">Modo oscuro</span></button><button type="button" id="salir2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Cerrar sesión</button></div>
   <div class="side-foot">«Donde están dos o tres congregados en mi nombre, allí estoy». Mateo 18:20</div>
 </aside>
 
@@ -317,7 +333,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--olive);b
 <div class="alert" id="offline" hidden>No se pudo conectar con los datos del grupo. Revisá la conexión y volvé a abrir la página.</div>
 
 <section id="v-inicio">
-  <div class="head"><div><h1 id="hello">Bienvenido</h1><p class="sub" id="today"></p></div><div class="acts"><button class="btn sm" type="button" id="notiBtn" hidden>Activar notificaciones</button><button class="btn sm" type="button" id="salir">Salir</button></div></div>
+  <div class="head"><div><h1 id="hello">Bienvenido</h1><p class="sub" id="today"></p></div><div class="acts"><button class="btn sm" type="button" id="notiBtn" hidden>Activar notificaciones</button><button class="btn sm temaBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="temaLbl">Modo oscuro</span></button><button class="btn sm" type="button" id="salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Cerrar sesión</button></div></div>
   <p class="meta" id="cuenta" style="margin:-12px 0 16px"></p>
   <div class="reg" id="regBanner" hidden><div><b>¡Bienvenido a Unidos en Fe!</b><div class="meta">Registrate para que el grupo te conozca y la app te muestre todo en tu hora.</div></div><a class="btn pri" href="#miem" id="regGo">Registrarme</a></div>
   <div class="g g32" style="margin-bottom:16px">
@@ -420,7 +436,8 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--olive);b
       <label>País<select id="yPais"></select></label>
       <label>Teléfono (con característica)<input id="yTel" inputmode="tel" placeholder="11 2345 6789" autocomplete="tel"></label>
       <label>Cumpleaños (día/mes)<input id="yCum" placeholder="15/03" pattern="\d{1,2}/\d{1,2}" inputmode="numeric"></label>
-      <button class="btn pri" id="yBtn">Registrarme</button></div></form>
+      <button class="btn pri" id="yBtn">Registrarme</button>
+      <button class="btn" type="button" onclick="document.getElementById('salir').click()">Cerrar sesión</button></div></form>
     <form class="card adm" id="fMiem"><h2 style="margin-bottom:14px" id="mTit">Agregar miembro</h2><div class="fs">
       <label>Nombre y apellido<input id="mNom" required></label>
       <label>Teléfono (con característica)<input id="mTel" inputmode="tel" placeholder="11 2345 6789"></label>
@@ -789,7 +806,7 @@ $('#admList').onclick=async e=>{const d=e.target.closest('[data-adm]');if(!d)ret
   const em=((S.admins||{}).emails||[]).filter(x=>x!==d.dataset.adm);try{await db.doc('config/admins').set({emails:em})}catch(err){toast('No se pudo quitar')}};
 function calcAdmin(){const e=(authUser&&!authUser.isAnonymous&&authUser.email||'').toLowerCase();isAdmin=!!e&&(e===ADMIN_PRINCIPAL||((S.admins||{}).emails||[]).includes(e));
   document.body.classList.toggle('lector',!isAdmin);$('#rol').textContent=isAdmin?'Administrador':'Miembro del grupo';show(location.hash.slice(1));renderAll();renderAdmins()}
-$('#salir').onclick=()=>firebase.auth().signOut().then(()=>location.reload());
+$('#salir').onclick=$('#salir2').onclick=()=>{try{firebase.auth().signOut().then(()=>location.reload())}catch(e){location.reload()}};
 
 /* notificaciones */
 $('#notiBtn').onclick=async()=>{if(!('Notification' in window)){toast('Este navegador no permite notificaciones');return}const r=await Notification.requestPermission();$('#notiBtn').hidden=r==='granted';toast(r==='granted'?'Listo: te avisamos cuando estemos en vivo':'No se activaron las notificaciones')};
@@ -835,6 +852,13 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  const bar=document.createElement('div');bar.className='tabs';bar.innerHTML=Object.keys(G).map((k,i)=>'<button type="button" aria-pressed="'+(i===0)+'">'+k+'</button>').join('');
  grid.before(bar);const sel=k=>{bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===k));cards.forEach(c=>c.hidden=c.dataset.tab!==k)};
  bar.onclick=e=>{const b=e.target.closest('button');if(b)sel(b.textContent)};sel('Reunión')}
+
+/* modo oscuro */
+{const root=document.documentElement;let t=null;try{t=localStorage.getItem('ufe-tema')}catch(e){}
+ const sys=()=>matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+ const aplicar=()=>{const v=t||root.dataset.theme||sys();root.dataset.theme=v;document.querySelectorAll('.temaLbl').forEach(e=>e.textContent=v==='dark'?'Modo claro':'Modo oscuro');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='dark'?'#0f120d':'#1e3011'};
+ document.addEventListener('click',e=>{if(!e.target.closest('.temaBtn'))return;t=(root.dataset.theme==='dark')?'light':'dark';try{localStorage.setItem('ufe-tema',t)}catch(err){}aplicar()});
+ aplicar()}
 
 }
 </script>
