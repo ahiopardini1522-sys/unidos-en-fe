@@ -33,6 +33,8 @@ service cloud.firestore {
     match /peticiones/{id}   { allow read, create, update: if signedIn(); allow delete: if isAdmin(); }
 
     // Preferencias privadas de cada persona
+    // Dispositivos que reciben avisos: cada uno registra el suyo; nadie los lee desde la app
+    match /tokens/{t}        { allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid; allow delete: if signedIn(); allow read: if false; }
     match /data/users/{uid}/{doc=**} { allow read, write: if signedIn() && request.auth.uid == uid; }
   }
 }

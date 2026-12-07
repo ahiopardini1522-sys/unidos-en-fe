@@ -31,3 +31,16 @@ En Firebase: **Authentication > Configuración > Dominios autorizados > Agregar 
 - Los PDF de las enseñanzas se suben a Google Drive y en la app se pega el link (compartido como "Cualquier persona con el enlace").
 - Los datos de la versión anterior (la de Claude) no se pasan solos: el horario y lo demás se cargan de nuevo.
 - Los datos de `firebase-config.js` no son secretos: la seguridad la dan las reglas del paso 1.4.
+
+## Avisos con la app cerrada (notificaciones push)
+
+1. **Plan Blaze:** Consola de Firebase > ⚙ > Uso y facturación > Detalles y configuración > Modificar plan > **Blaze**. Cargá la tarjeta y creá una alerta de presupuesto de USD 1.
+2. **Clave de notificaciones:** ⚙ Configuración del proyecto > **Cloud Messaging** > Certificados push web > **Generar par de claves**. Copiá la clave y pegala en `firebase-config.js`, en `VAPID_KEY`.
+3. **Subir el programa de avisos** desde https://shell.cloud.google.com (con tu cuenta de Google):
+   ```
+   git clone https://github.com/ahiopardini1522-sys/unidos-en-fe.git
+   cd unidos-en-fe/functions && npm install && cd ..
+   npx firebase-tools login --no-localhost
+   npx firebase-tools deploy --only functions,firestore:rules --project unidos-en-fe
+   ```
+4. En la app, cada persona toca **Activar notificaciones** (en el menú de su cuenta). En iPhone, primero hay que instalar la app en la pantalla de inicio.

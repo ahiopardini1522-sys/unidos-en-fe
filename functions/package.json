@@ -1,0 +1,10 @@
+{
+  "name": "unidos-en-fe-funciones",
+  "description": "Avisos push de Unidos en Fe",
+  "main": "index.js",
+  "engines": { "node": "20" },
+  "dependencies": {
+    "firebase-admin": "^12.6.0",
+    "firebase-functions": "^6.1.0"
+  }
+}

@@ -604,6 +604,7 @@ h2{font-size:16.5px;letter-spacing:-.01em}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 {
@@ -906,7 +907,14 @@ function calcAdmin(){const e=(authUser&&!authUser.isAnonymous&&authUser.email||'
 $('#salir').onclick=$('#salir2').onclick=()=>{try{firebase.auth().signOut().then(()=>location.reload())}catch(e){location.reload()}};
 
 /* notificaciones */
-$('#notiBtn').onclick=async()=>{if(!('Notification' in window)){toast('Este navegador no permite notificaciones');return}const r=await Notification.requestPermission();$('#notiBtn').hidden=r==='granted';toast(r==='granted'?'Listo: te avisamos cuando estemos en vivo':'No se activaron las notificaciones')};
+window.registrarPush=async silencioso=>{try{const V=self.VAPID_KEY;if(!V||/PEGAR/.test(V)||!db||!uid||!firebase.messaging)return false;
+  if(!(await Promise.resolve(firebase.messaging.isSupported())))return false;const reg=await navigator.serviceWorker.ready;const m=firebase.messaging();
+  const tok=await m.getToken({vapidKey:V,serviceWorkerRegistration:reg});if(!tok)return false;
+  await db.doc('tokens/'+tok).set({uid,pais:miPais,creado:Date.now(),disp:navigator.userAgent.slice(0,120)});
+  if(!window.__onMsg){window.__onMsg=1;m.onMessage(p=>{const d=p.data||{};if(d.title)toast(d.title)})}return true}
+ catch(e){if(!silencioso)toast('No se pudieron activar los avisos con la app cerrada');return false}};
+$('#notiBtn').onclick=async()=>{if(!('Notification' in window)){toast('Este navegador no permite notificaciones');return}const r=await Notification.requestPermission();$('#notiBtn').hidden=r==='granted';
+  if(r!=='granted'){toast('No se activaron las notificaciones');return}const ok=await registrarPush(false);toast(ok?'Listo: te avisamos aunque la app esté cerrada':'Listo: te avisamos mientras la app esté abierta')};
 if('Notification' in window&&Notification.permission!=='granted')$('#notiBtn').hidden=false;
 
 /* instalar */
@@ -922,7 +930,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
   let started=false;
   auth.onAuthStateChanged(async u=>{authUser=u;$('#login').hidden=!!u;if(!u)return;uid=u.uid;
     try{const d=await db.doc('data/users/'+uid+'/perfil').get();const pp=d.exists&&d.data().pais;if(pp&&PAISES.some(x=>x[0]===pp)){miPais=pp;try{localStorage.setItem('ufe-pais',pp)}catch(e){}}}catch(e){}
-    calcAdmin();if(started)return;started=true;
+    calcAdmin();if('Notification' in window&&Notification.permission==='granted')setTimeout(()=>registrarPush(true),1500);if(started)return;started=true;
     const timer=setTimeout(()=>{$('#offline').hidden=false},10000);
     const list=snap=>snap.docs.map(d=>({id:d.id,...d.data()}));
     const ok=()=>{clearTimeout(timer);$('#offline').hidden=true};
