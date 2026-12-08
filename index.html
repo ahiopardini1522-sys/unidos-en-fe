@@ -517,6 +517,11 @@ aside{background:#17240f!important;background-image:none!important}
  .card{padding:18px}
 }
 
+/* fotitos de presentes en el historial */
+.avs{display:flex;margin-top:6px;padding-left:6px}
+.avs .av{width:26px;height:26px;font-size:10px;margin-left:-4px;box-shadow:0 0 0 2px var(--surf)}
+.avs .av.mas{background:var(--tint)!important;color:var(--soft)!important}
+label:has(#rVers){grid-column:1/-1}
 /* arreglo menú de cuenta (modo oscuro y celular) */
 #v-inicio>.head{position:relative;z-index:6}
 .menu{z-index:30}
@@ -895,7 +900,7 @@ function renderAsis(){const f=$('#rFecha').value;const r=S.reuniones[f]||{};cons
   const nom=pres.map(id=>(S.miembros.find(m=>m.id===id)||{}).nombre).filter(Boolean);
   $('#rShare').href=wa('*'+(S.cfg.nombre||'Unidos en Fe')+'*: reunión del '+fmtLargo(f)+'\n'+(r.tema?'Tema: '+r.tema+'\n':'')+'Presentes ('+nom.length+'): '+(nom.join(', ')||'-')+'\n\n¡Gracias a todos! Los esperamos en el próximo encuentro.');
   const hist=Object.values(S.reuniones).filter(x=>(x.presentes||[]).length||x.tema).sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,20);
-  $('#rHist').innerHTML=hist.length?hist.map(x=>'<li><div><b>'+esc(fmtLargo(x.fecha))+'</b><div class="meta">'+esc(x.tema||'Sin tema anotado')+(x.vers?' · '+esc(x.vers):'')+'</div></div><span class="pill">'+(x.presentes||[]).length+((x.presentes||[]).length===1?' presente':' presentes')+'</span></li>').join(''):'<li class="meta">Las reuniones que marques van a aparecer acá.</li>';
+  $('#rHist').innerHTML=hist.length?hist.map(x=>'<li><div><b>'+esc(fmtLargo(x.fecha))+'</b><div class="meta">'+esc(x.tema||'Sin tema anotado')+(x.vers?' · '+esc(x.vers):'')+'</div><div class="avs">'+(x.presentes||[]).slice(0,7).map(id=>{const m=S.miembros.find(y=>y.id===id);return m?'<span class="av" data-mid="'+esc(id)+'" title="'+esc(m.nombre)+'">'+esc(ini(m.nombre))+'</span>':''}).join('')+((x.presentes||[]).length>7?'<span class="av mas">+'+((x.presentes||[]).length-7)+'</span>':'')+'</div></div><span class="pill">'+(x.presentes||[]).length+((x.presentes||[]).length===1?' presente':' presentes')+'</span></li>').join(''):'<li class="meta">Las reuniones que marques van a aparecer acá.</li>';
 }
 $('#rFecha').onchange=renderAsis;
 $('#rChips').onclick=async e=>{const b=e.target.closest('.chip');if(!b||!db)return;const f=$('#rFecha').value;const r=S.reuniones[f]||{};const pres=new Set(r.presentes||[]);pres.has(b.dataset.id)?pres.delete(b.dataset.id):pres.add(b.dataset.id);
@@ -1084,8 +1089,8 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 })();
 /* colores de avatar */
 {const PAL=['#3d5a1f','#2f6f8f','#a8572a','#7a4f9a','#1f7a6b','#b0812a','#9a3b52','#4a6fb0'];const col=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
- const paint=()=>document.querySelectorAll('.av:not([data-c])').forEach(e=>{e.dataset.c=1;if(!e.closest('[aria-pressed=true]'))e.style.background=col(e.textContent)});
- new MutationObserver(()=>{document.querySelectorAll('.chip .av').forEach(e=>{e.style.background=e.closest('[aria-pressed=true]')?'rgba(255,255,255,.25)':col(e.textContent)});paint()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});paint()}
+ const paint=()=>document.querySelectorAll('.av:not([data-c])').forEach(e=>{e.dataset.c=1;if(!e.closest('[aria-pressed=true]'))e.style.backgroundColor=col(e.textContent)});
+ new MutationObserver(()=>{document.querySelectorAll('.chip .av').forEach(e=>{e.style.backgroundColor=e.closest('[aria-pressed=true]')?'rgba(255,255,255,.25)':col(e.textContent)});paint()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});paint()}
 
 /* pestañas de ajustes */
 {const G={'Reunión':['Horarios','Próxima reunión','Avisos del grupo','Datos del grupo'],'Contenido':['Versículos de ánimo','Eventos especiales','Encuestas','Mensaje de bienvenida'],'Administración':['Administradores','Copia de seguridad']};
@@ -1276,11 +1281,11 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 /* foto de perfil */
 {const fotoDe=t=>{t=(t||'').trim().toLowerCase();return t&&(S.miembros||[]).find(m=>(m.nombre||'').trim().toLowerCase()===t)};
  const pinta=()=>{const byId={};(S.miembros||[]).forEach(m=>{if(m.foto)byId[m.id]=m.foto});
-   document.querySelectorAll('.av').forEach(av=>{let id=null,nom=null;const ch=av.closest('.chip');if(ch)id=ch.dataset.id;
+   document.querySelectorAll('.av').forEach(av=>{let id=av.dataset.mid||null,nom=null;const ch=!id&&av.closest('.chip');if(ch)id=ch.dataset.id;
      if(!id){const tr=av.closest('tr,li,.item');const e=tr&&tr.querySelector('[data-medit],[data-mdel]');if(e)id=e.dataset.medit||e.dataset.mdel}
      if(!id){const w=av.closest('.who');const b=w&&w.querySelector('b');nom=b&&b.textContent}
      let f=id?byId[id]:null;if(!f&&nom){const m=fotoDe(nom);f=m&&m.foto}
-     if(f){if(av.dataset.f!==f){av.dataset.f=f;av.style.backgroundImage='url("'+f+'")';av.classList.add('foto')}}
+     if(f){if(av.dataset.f!==f||!av.style.backgroundImage){av.dataset.f=f;av.style.backgroundImage='url("'+f+'")';av.classList.add('foto')}}
      else if(av.classList.contains('foto')){av.classList.remove('foto');av.style.backgroundImage='';delete av.dataset.f}});
    const yo=(S.miembros||[]).find(m=>m.id===uid);const ac=document.querySelector('.acct');if(ac){if(yo&&yo.foto){ac.style.backgroundImage='url("'+yo.foto+'")';ac.classList.add('foto')}else{ac.style.backgroundImage='';ac.classList.remove('foto')}}
    const ph=$('#yPh');if(ph){const f=yo&&yo.foto;const bg=f?'url("'+f+'")':'';if(ph.style.backgroundImage!==bg)ph.style.backgroundImage=bg;const tx=f?'':(yo?ini(yo.nombre):'+');if(ph.textContent!==tx)ph.textContent=tx;$('#yFotoDel').hidden=!f}};
