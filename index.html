@@ -447,6 +447,75 @@ h2{font-size:16.5px;letter-spacing:-.01em}
 .archl .it{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:600}
 .archl .it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .archl .it.off{opacity:.45;text-decoration:line-through}
+
+/* ===== diseño profesional (final) ===== */
+:root{--bg:light-dark(#f4f4f1,#0d0f0c);--surf:light-dark(#ffffff,#161914);--ink:light-dark(#16190f,#eceee6);--soft:light-dark(#6b7063,#a0a696);--line:light-dark(#e6e5df,#262b21);--olive:light-dark(#2f4f1a,#9cc265);--tint:light-dark(#eef2e8,#1c2318);--sh:0 1px 2px rgba(20,25,10,.04);--r:16px}
+body{background:var(--bg)!important;font-size:15px}
+h1{font-size:clamp(26px,3vw,30px)!important;font-weight:800;letter-spacing:-.025em!important}
+h2{font-size:15.5px!important;font-weight:750;letter-spacing:-.005em}
+.sub{font-size:14.5px}
+.meta{font-size:13px}
+/* tarjetas planas y prolijas */
+.card,.kpi{background:var(--surf)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--sh)!important;animation:none!important}
+.card:hover,.kpi:hover{box-shadow:var(--sh)!important}
+.card{padding:20px}
+section:not([hidden]){animation:entra .25s ease both}
+/* encabezados de sección limpios */
+#v-asis>.head,#v-ora>.head,#v-ens>.head,#v-miem>.head,#v-ajus>.head{background:none!important;box-shadow:none!important;padding:4px 0 0!important;min-height:0!important;border-radius:0!important;filter:none!important;align-items:flex-end}
+#v-asis>.head h1,#v-ora>.head h1,#v-ens>.head h1,#v-miem>.head h1,#v-ajus>.head h1{color:var(--ink)!important;max-width:none!important}
+#v-asis>.head .sub,#v-ora>.head .sub,#v-ens>.head .sub,#v-miem>.head .sub,#v-ajus>.head .sub{color:var(--soft)!important;font-weight:500!important;max-width:none!important}
+#v-asis>.head .btn,#v-ora>.head .btn{background:var(--surf)!important;border-color:var(--line)!important;box-shadow:none!important;color:var(--ink)!important}
+/* inicio */
+#v-inicio>.head{min-height:170px!important;border-radius:var(--r)!important;box-shadow:none!important;padding:24px 24px 56px!important}
+.verse{border-radius:var(--r)!important;box-shadow:none!important;background:linear-gradient(160deg,#243a17,#142009)!important;padding:26px 26px!important}
+.verse::before{opacity:.12}
+.verse blockquote{font-size:clamp(19px,2.2vw,26px)!important;text-shadow:none!important}
+.nextc .when{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:var(--ink)!important}
+.count div{background:var(--tint)!important;border:0!important;border-radius:12px}
+.count b{color:var(--ink)!important;font-size:22px}
+.temad{background:var(--tint)!important;border-left:3px solid var(--olive)!important}
+.kpi{min-height:0!important;padding:16px!important}
+.kpi::before{width:32px!important;height:32px!important;border-radius:10px!important;margin-bottom:10px!important;background-size:18px!important}
+.kpi b{font-size:30px!important;color:var(--ink)}
+.kpi span{font-size:13px!important;font-weight:650!important;color:var(--soft)!important}
+.kpi small{display:none}
+.hico{width:28px!important;height:28px!important;border-radius:8px!important;background-size:16px!important}
+.reg{background:var(--surf)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:var(--r)!important}
+.invite{background:var(--surf)!important}
+.reloj{background:var(--surf)!important;border:1px solid var(--line)!important}
+.reloj.yo{background:var(--olive)!important;box-shadow:none!important}
+.testis .testi,.testi{background:var(--tint)!important;border-left-color:var(--olive)!important}
+.evd{background:var(--tint)!important}.evd b{color:var(--olive)!important}.evd span{color:var(--soft)!important}
+.chart .c i{background:var(--olive)!important;opacity:.35;border-radius:8px 8px 3px 3px!important;box-shadow:none!important}
+.chart .c:last-child i{opacity:1}
+.chart .c b{color:var(--ink)!important}
+/* botones */
+.btn{border-radius:12px!important;box-shadow:none!important;font-weight:700}
+.btn.pri,.chip[aria-pressed=true],.tabs button[aria-pressed=true]{background:var(--olive)!important;border-color:var(--olive)!important;color:#fff!important;box-shadow:none!important}
+:root[data-theme=dark] .btn.pri,:root[data-theme=dark] .chip[aria-pressed=true],:root[data-theme=dark] .tabs button[aria-pressed=true]{color:#0d0f0c!important}
+.tabs button{box-shadow:none!important}
+.lnk{background:transparent!important;padding:4px 2px!important;font-weight:700}
+.chip{background:var(--surf)}
+/* oración y enseñanzas */
+#pList .item{background:var(--surf)!important;border:1px solid var(--line)!important;border-left:3px solid var(--coral)!important;box-shadow:none!important;border-radius:12px!important}
+#pList .item:has(.testi){border-left-color:var(--olive)!important}
+#eList .item{border-radius:12px!important;padding-left:20px!important}
+#eList .item::before{width:4px!important;background:var(--olive)!important}
+.file{background:var(--surf)!important}
+/* menú lateral */
+aside{background:#17240f!important;background-image:none!important}
+.nav button[aria-current=page]{background:rgba(255,255,255,.1)!important;box-shadow:inset 3px 0 0 #c9a54e!important}
+/* barra de navegación del celular */
+@media(max-width:820px){
+ aside{left:0!important;right:0!important;bottom:0!important;border-radius:0!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))!important;background:light-dark(rgba(255,255,255,.96),rgba(22,25,20,.96))!important;border-top:1px solid var(--line);box-shadow:none!important;backdrop-filter:blur(12px)}
+ .nav button{color:var(--soft)!important;font-weight:650!important}
+ .nav button[aria-current=page]{background:transparent!important;color:var(--olive)!important;box-shadow:none!important}
+ .nav button[aria-current=page] svg{transform:translateY(-1px)}
+ .nav button[aria-current=page]::after{content:"";width:18px;height:3px;border-radius:3px;background:var(--olive);margin-top:1px}
+ main{padding-bottom:96px!important}
+ #v-inicio>.head{min-height:150px!important;padding:20px 18px 50px!important}
+ .card{padding:18px}
+}
 </style>
 </head>
 <body>
