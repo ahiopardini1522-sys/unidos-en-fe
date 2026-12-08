@@ -436,6 +436,17 @@ h2{font-size:16.5px;letter-spacing:-.01em}
 @keyframes sube{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.kpi,.card{animation:none}}
 @media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{min-height:122px}.kpi b{font-size:30px!important}}
+
+/* ===== fotos y archivos ===== */
+.av.foto{background-size:cover!important;background-position:center!important;color:transparent!important;text-indent:-99px;overflow:hidden}
+.acct.foto{background-size:cover;background-position:center;color:transparent}
+.fotoyo{display:flex;align-items:center;gap:14px}
+.fotoyo .ph{width:72px;height:72px;border-radius:50%;flex:none;background:var(--tint) center/cover no-repeat;display:grid;place-items:center;font:800 22px Manrope,sans-serif;color:var(--olive);box-shadow:0 0 0 3px var(--surf),0 0 0 5px var(--gold)}
+.fotoyo .acts{gap:6px}
+.archl{display:grid;gap:6px}
+.archl .it{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:600}
+.archl .it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.archl .it.off{opacity:.45;text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -573,6 +584,7 @@ h2{font-size:16.5px;letter-spacing:-.01em}
     <div class="g" style="align-content:start">
     <div class="card invite"><div class="invq" id="qr"></div><div><h2>Invitá a alguien al grupo</h2><p class="meta" style="margin:4px 0 12px">Que escanee el código con la cámara del celular, o mandale el link.</p><div class="acts"><a class="btn pri" id="invWa" href="#" target="_blank" rel="noopener">Invitar por WhatsApp</a><button class="btn" type="button" id="invCopy">Copiar link</button></div><p class="meta" id="invUrl" style="margin:10px 0 0;overflow-wrap:anywhere"></p></div></div>
     <form class="card" id="fYo" hidden><h2 style="margin-bottom:4px" id="yoTit">Registrate en el grupo</h2><p class="meta" style="margin:0 0 14px" id="yoSub">Tus datos quedan en la lista de miembros. En la app, tu teléfono no se le muestra al resto del grupo.</p><div class="fs">
+      <div class="fotoyo"><div class="ph" id="yPh"></div><div><b style="font-size:14px">Foto de perfil</b><div class="acts" style="margin-top:6px"><label class="btn sm" style="flex-direction:row;color:var(--ink);font-size:13px">Elegir foto<input type="file" id="yFoto" accept="image/*" hidden></label><button class="btn sm del" type="button" id="yFotoDel" hidden>Quitar</button></div></div></div>
       <label>Nombre y apellido<input id="yNom" required autocomplete="name"></label>
       <label>País<select id="yPais"></select></label>
       <label>Teléfono (con característica)<input id="yTel" inputmode="tel" placeholder="11 2345 6789" autocomplete="tel"></label>
@@ -889,7 +901,7 @@ function renderYo(){const f=$('#fYo');if(!uid||!db){f.hidden=true;$('#regBanner'
   $('#yoTit').textContent=yo?'Mi perfil':'Registrate en el grupo';$('#yBtn').textContent=yo?'Guardar mis datos':'Registrarme';
   if(!f.contains(document.activeElement)){$('#yNom').value=yo?.nombre||'';$('#yTel').value=yo?.tel||'';$('#yCum').value=yo?.cumple||'';$('#yPais').innerHTML=optPaises(yo?.pais||miPais)}}
 $('#fYo').onsubmit=async e=>{e.preventDefault();if(!db||!uid)return;const yo=S.miembros.find(m=>m.id===uid);
-  const v={nombre:$('#yNom').value.trim(),pais:$('#yPais').value,tel:$('#yTel').value.trim(),cumple:$('#yCum').value.trim(),activo:true,creado:yo?.creado||Date.now()};
+  const v={nombre:$('#yNom').value.trim(),pais:$('#yPais').value,tel:$('#yTel').value.trim(),cumple:$('#yCum').value.trim(),activo:true,creado:yo?.creado||Date.now(),foto:(yo&&yo.foto)||''};
   try{await db.doc('miembros/'+uid).set(v);miPais=v.pais;try{localStorage.setItem('ufe-pais',miPais)}catch(e){}db.doc('data/users/'+uid+'/perfil').set({pais:miPais}).catch(()=>{});if(yo)toast('Datos guardados');else{$('#wTit').textContent='¡Bienvenido, '+v.nombre.split(' ')[0]+'!';$('#wTxt').textContent=S.cfg.bienvenida||'Nos alegra mucho que te sumes a '+(S.cfg.nombre||'Unidos en Fe')+'. Te esperamos en cada reunión para estudiar juntos la Palabra.';$('#welcome').hidden=false}renderNext()}catch(err){toast('No se pudo guardar el registro')}};
 const hoyArch=()=>ymd(new Date());
 $('#bkJson').onclick=async()=>{if(!downloads){toast('No se puede descargar acá');return}
@@ -1029,8 +1041,8 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  ens:{form:'#fEns',btn:'data-eedit',titulo:'Editar enseñanza',list:()=>S.ensenanzas,
    fill:x=>{$('#eTit').value=x.titulo||'';$('#eFecha').value=x.fecha||'';$('#eDesc').value=x.desc||'';if($('#eLinks'))$('#eLinks').value=(x.archivos||[]).map(a=>a.url).filter(Boolean).join('\n')},
    save:async(id)=>{const x=S.ensenanzas.find(y=>y.id===id)||{};const patch={titulo:$('#eTit').value.trim(),fecha:$('#eFecha').value,desc:$('#eDesc').value.trim()};
-     if($('#eLinks')){const prev=x.archivos||[];patch.archivos=[...prev.filter(a=>a.fid),...$('#eLinks').value.split('\n').map(u=>u.trim()).filter(u=>/^https:\/\//.test(u)).map((url,i)=>prev.find(a=>a.url===url)||{url,nombre:/drive\.google/.test(url)?'Archivo '+(i+1)+' (Google Drive)':decodeURIComponent(url.split('/').pop().split('?')[0]||'Archivo '+(i+1))})]}
-     return db.doc('ensenanzas/'+id).update(patch)}},
+     const prev=x.archivos||[];const kept=window.filtrarQuitados?filtrarQuitados(prev):prev;if($('#eLinks')){patch.archivos=[...kept.filter(a=>a.fid),...$('#eLinks').value.split('\n').map(u=>u.trim()).filter(u=>/^https:\/\//.test(u)).map((url,i)=>prev.find(a=>a.url===url)||{url,nombre:/drive\.google/.test(url)?'Archivo '+(i+1)+' (Google Drive)':decodeURIComponent(url.split('/').pop().split('?')[0]||'Archivo '+(i+1))})]}
+     await db.doc('ensenanzas/'+id).update(patch);if(window.limpiarQuitados)limpiarQuitados(prev)}},
  ev:{form:'#fEv',btn:'data-evedit',titulo:'Editar evento',list:()=>S.eventos,
    fill:e=>{$('#evTipo').value=e.tipo||'Otro';$('#evTit').value=e.titulo||'';$('#evFecha').value=e.fecha||'';$('#evHora').value=e.hora||'';$('#evDesc').value=e.desc||''},
    save:async(id)=>db.doc('eventos/'+id).update({tipo:$('#evTipo').value,titulo:$('#evTit').value.trim(),fecha:$('#evFecha').value,hora:$('#evHora').value,desc:$('#evDesc').value.trim()})},
@@ -1145,8 +1157,8 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
    try{const up=[];for(const x of files)up.push(await subir(x,nota));
      const id=f.dataset.edit;const prev=id?((S.ensenanzas.find(y=>y.id===id)||{}).archivos||[]):[];
      const links=$('#eLinks').value.split('\n').map(u=>u.trim()).filter(u=>/^https:\/\//.test(u)).map((url,i)=>prev.find(a=>a.url===url)||{url,nombre:/drive\.google/.test(url)?'Archivo '+(i+1)+' (Google Drive)':decodeURIComponent(url.split('/').pop().split('?')[0]||'Archivo '+(i+1))});
-     const datos={titulo:$('#eTit').value.trim(),fecha:$('#eFecha').value,desc:$('#eDesc').value.trim(),archivos:[...prev.filter(a=>a.fid),...links,...up]};
-     if(id)await db.doc('ensenanzas/'+id).update(datos);else await db.collection('ensenanzas').add({...datos,creado:Date.now()});
+     const datos={titulo:$('#eTit').value.trim(),fecha:$('#eFecha').value,desc:$('#eDesc').value.trim(),archivos:[...(window.filtrarQuitados?filtrarQuitados(prev):prev).filter(a=>a.fid),...links,...up]};
+     if(id){await db.doc('ensenanzas/'+id).update(datos);if(window.limpiarQuitados)limpiarQuitados(prev)}else await db.collection('ensenanzas').add({...datos,creado:Date.now()});
      f.reset();$('#eFecha').value=ymd(new Date());f.dataset.edit='';f.classList.remove('editando');const h=f.querySelector('h2');if(h&&h.dataset.orig)h.textContent=h.dataset.orig;if(btn.dataset.orig)btn.textContent=btn.dataset.orig;const cx=f.querySelector('.cancelEd');if(cx)cx.hidden=true;
      nota('');toast('Enseñanza guardada con '+up.length+(up.length===1?' PDF':' PDF'))}
    catch(err){nota('No se pudo subir el PDF. Revisá la conexión y que las reglas de Firebase estén actualizadas.')}btn.disabled=false},true);
@@ -1183,6 +1195,34 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
    const t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/700);const v=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));el.dataset.anim=v+m[2];el.textContent=v+m[2];if(k<1)requestAnimationFrame(step);else{el.dataset.anim=t}};requestAnimationFrame(step)};
  const obs=new MutationObserver(()=>document.querySelectorAll('.kpi b,.count b').forEach(anim));document.querySelectorAll('.kpi b,.count b').forEach(b=>obs.observe(b,{childList:true,characterData:true,subtree:true}));
  document.querySelectorAll('.kpi b').forEach(anim)}
+
+/* foto de perfil */
+{const fotoDe=t=>{t=(t||'').trim().toLowerCase();return t&&(S.miembros||[]).find(m=>(m.nombre||'').trim().toLowerCase()===t)};
+ const pinta=()=>{const byId={};(S.miembros||[]).forEach(m=>{if(m.foto)byId[m.id]=m.foto});
+   document.querySelectorAll('.av').forEach(av=>{let id=null,nom=null;const ch=av.closest('.chip');if(ch)id=ch.dataset.id;
+     if(!id){const tr=av.closest('tr,li,.item');const e=tr&&tr.querySelector('[data-medit],[data-mdel]');if(e)id=e.dataset.medit||e.dataset.mdel}
+     if(!id){const w=av.closest('.who');const b=w&&w.querySelector('b');nom=b&&b.textContent}
+     let f=id?byId[id]:null;if(!f&&nom){const m=fotoDe(nom);f=m&&m.foto}
+     if(f){if(av.dataset.f!==f){av.dataset.f=f;av.style.backgroundImage='url("'+f+'")';av.classList.add('foto')}}
+     else if(av.classList.contains('foto')){av.classList.remove('foto');av.style.backgroundImage='';delete av.dataset.f}});
+   const yo=(S.miembros||[]).find(m=>m.id===uid);const ac=document.querySelector('.acct');if(ac){if(yo&&yo.foto){ac.style.backgroundImage='url("'+yo.foto+'")';ac.classList.add('foto')}else{ac.style.backgroundImage='';ac.classList.remove('foto')}}
+   const ph=$('#yPh');if(ph){const f=yo&&yo.foto;const bg=f?'url("'+f+'")':'';if(ph.style.backgroundImage!==bg)ph.style.backgroundImage=bg;const tx=f?'':(yo?ini(yo.nombre):'+');if(ph.textContent!==tx)ph.textContent=tx;$('#yFotoDel').hidden=!f}};
+ let pend=0;new MutationObserver(()=>{if(pend)return;pend=requestAnimationFrame(()=>{pend=0;pinta()})}).observe(document.body,{childList:true,subtree:true});setInterval(pinta,2500);
+ const recortar=f=>new Promise((ok,no)=>{const im=new Image();const u=URL.createObjectURL(f);im.onload=()=>{URL.revokeObjectURL(u);const S2=200,c=document.createElement('canvas');c.width=c.height=S2;const x=c.getContext('2d');const m=Math.min(im.naturalWidth,im.naturalHeight);
+   x.fillStyle='#fff';x.fillRect(0,0,S2,S2);x.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,S2,S2);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
+ $('#yFoto').onchange=async()=>{const f=$('#yFoto').files[0];$('#yFoto').value='';if(!f||!db||!uid)return;const yo=(S.miembros||[]).find(m=>m.id===uid);if(!yo){toast('Primero registrate con tu nombre');return}
+   try{const d=await recortar(f);await db.doc('miembros/'+uid).update({foto:d});toast('¡Foto actualizada!')}catch(e){toast('No se pudo guardar la foto')}};
+ $('#yFotoDel').onclick=async()=>{try{await db.doc('miembros/'+uid).update({foto:''});toast('Foto quitada')}catch(e){toast('No se pudo quitar')}};
+ pinta()}
+/* quitar archivos al editar una enseñanza */
+{const f=$('#fEns');const box=document.createElement('div');box.className='archl';box.id='eArch';box.hidden=true;const ancla=$('#eLinks')?$('#eLinks').closest('label'):$('#eFiles')?$('#eFiles').closest('label'):$('#eBtn');ancla.before(box);
+ window.quitados=new Set();const key=a=>a.fid||a.id||a.url;
+ const pintar=()=>{const id=f.dataset.edit;const x=id&&S.ensenanzas.find(y=>y.id===id);const L=x?(x.archivos||[]).filter(a=>a.fid||(a.id&&!a.url)):[];box.hidden=!L.length;
+   box.innerHTML=L.length?'<b class="meta" style="font-weight:700">Archivos subidos</b>'+L.map(a=>{const k=key(a),off=quitados.has(k);return '<div class="it'+(off?' off':'')+'">'+PDF+'<span>'+esc(a.nombre||'Archivo')+'</span><button class="btn sm '+(off?'':'del')+'" type="button" data-qk="'+esc(k)+'">'+(off?'Deshacer':'Quitar')+'</button></div>'}).join(''):''};
+ box.onclick=e=>{const b=e.target.closest('[data-qk]');if(!b)return;const k=b.dataset.qk;quitados.has(k)?quitados.delete(k):quitados.add(k);pintar()};
+ new MutationObserver(()=>{if(!f.dataset.edit&&quitados.size)quitados.clear();pintar()}).observe(f,{attributes:true,attributeFilter:['data-edit']});
+ window.limpiarQuitados=prev=>{prev.filter(a=>quitados.has(key(a))).forEach(a=>{if(a.fid){for(let i=0;i<(+a.partes||1);i++)db.doc('archivos/'+a.fid+'_'+i).delete().catch(()=>{})}else if(a.id&&typeof assets!=='undefined'&&assets)assets.delete(a.id).catch(()=>{})});quitados.clear()};
+ window.filtrarQuitados=prev=>prev.filter(a=>!quitados.has(key(a)))}
 
 }
 </script>
