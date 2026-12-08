@@ -516,6 +516,14 @@ aside{background:#17240f!important;background-image:none!important}
  #v-inicio>.head{min-height:150px!important;padding:20px 18px 50px!important}
  .card{padding:18px}
 }
+
+/* arreglo menú de cuenta (modo oscuro y celular) */
+#v-inicio>.head{position:relative;z-index:6}
+.menu{z-index:30}
+.menu .btn,#v-inicio>.head .menu .btn{background:transparent!important;color:var(--ink)!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;width:100%;min-height:44px}
+.menu .btn:active{background:var(--tint)!important}
+@media(hover:hover){.menu .btn:hover{background:var(--tint)!important}}
+.menu .btn svg{color:var(--soft)}
 </style>
 </head>
 <body>
