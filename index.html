@@ -567,7 +567,15 @@ label:has(#rVers){grid-column:1/-1}
 .tkl .en{color:#fe2c55;font-weight:800}
 #tkBox{scroll-margin-top:20px}
 .vis{display:grid;gap:6px}.vis>b{font-size:13px;color:var(--soft)}.vis .seg{flex-wrap:wrap;justify-self:start}.vis p{margin:0}
-.pill.priv{background:#efe3f5;color:#6b3a87;margin-left:6px}
+.pill.priv{background:light-dark(#efe3f5,rgba(160,110,200,.22));color:light-dark(#6b3a87,#e2c8f2);margin-left:6px}
+.login.cargando .lbox>p,.login.cargando .lbox>.btn{display:none}
+.spin{display:none;align-items:center;gap:10px;color:#eef2e6;opacity:.85;font-weight:600}
+.login.cargando .spin{display:flex}
+.spin i{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#d8b35a;animation:giro .8s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin i{animation-duration:2.4s}}
+.netpill{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:#2a2410;color:#fff;font-size:13px;font-weight:700;padding:8px 14px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+@media(min-width:821px){.netpill{bottom:20px}}
 #pend{z-index:29;overflow-y:auto}
 .pf{display:grid;gap:10px;width:100%;text-align:left}
 .pf label{color:#eef2e6;font-size:13px;font-weight:700;display:grid;gap:5px}
@@ -584,13 +592,14 @@ label:has(#rVers){grid-column:1/-1}
 </head>
 <body>
 
-<div class="login" id="login"><div class="lbox">
+<div class="login cargando" id="login"><div class="lbox">
   <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+CjxyYWRpYWxHcmFkaWVudCBpZD0iYmciIGN4PSIyNTYiIGN5PSIzMzAiIHI9IjM2MCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzRhNmQyNCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMjUzOTFhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTUyMjBiIi8+PC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJzdW4iIGN4PSIyNTYiIGN5PSIzNTIiIHI9IjE3MCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZTdhMyIvPjxzdG9wIG9mZnNldD0iLjM1IiBzdG9wLWNvbG9yPSIjZjZjNDVjIiBzdG9wLW9wYWNpdHk9Ii44NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y2YzQ1YyIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJnb2xkIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmJlMmEwIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2UzYjQ1MCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2I4ODYyYSIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iaDEiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3ZjllNDUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0ZjZlMjYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImgyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2Y1YzFkIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjYzOTBmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0idXJsKCNiZykiLz4KPGNpcmNsZSBjeD0iMjU2IiBjeT0iMzUyIiByPSIxNzAiIGZpbGw9InVybCgjc3VuKSIvPgo8Y2lyY2xlIGN4PSIyNTYiIGN5PSIzNTIiIHI9IjU4IiBmaWxsPSIjZmZkNzdlIi8+CjxwYXRoIGQ9Ik0wIDUxMlYzODBjODAtMzAgMTYwLTMyIDI1Ni0xNHMxNzYgMTQgMjU2LTE0djE2MHoiIGZpbGw9InVybCgjaDEpIi8+CjxwYXRoIGQ9Ik0wIDUxMlY0MjRjOTAtMjQgMTcwLTIwIDI1Ni04czE2NiAxMCAyNTYtMTB2MTA2eiIgZmlsbD0idXJsKCNoMikiLz4KPCEtLSBjcnV6IC0tPgo8cmVjdCB4PSIyMzYiIHk9IjExOCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI1MCIgcng9IjkiIGZpbGw9InVybCgjZ29sZCkiLz4KPHJlY3QgeD0iMTg2IiB5PSIxNzAiIHdpZHRoPSIxNDAiIGhlaWdodD0iMzgiIHJ4PSI5IiBmaWxsPSJ1cmwoI2dvbGQpIi8+CjwhLS0gcGVyc29uYXMgdW5pZGFzIC0tPgo8ZyBmaWxsPSIjZmRmM2RjIj4KPGNpcmNsZSBjeD0iMTY4IiBjeT0iMjY4IiByPSIyNiIvPgo8cGF0aCBkPSJNMTE4IDQwMGMwLTYwIDIyLTEwMiA1Mi0xMDIgMjIgMCAzOCAxOCA0NiA0NGwyNiAzNC0xNCAxMi0zMC0yNGMtMiAxNC0yIDI0LTIgMzZ6Ii8+CjxjaXJjbGUgY3g9IjM0NCIgY3k9IjI2OCIgcj0iMjYiLz4KPHBhdGggZD0iTTM5NCA0MDBjMC02MC0yMi0xMDItNTItMTAyLTIyIDAtMzggMTgtNDYgNDRsLTI2IDM0IDE0IDEyIDMwLTI0YzIgMTQgMiAyNCAyIDM2eiIvPgo8L2c+CjxnIGZpbGw9IiNmZGYzZGMiPjxjaXJjbGUgY3g9Ijk2IiBjeT0iMTIwIiByPSI0IiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIxNTAiIGN5PSI4NCIgcj0iMyIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iNDEwIiBjeT0iMTEwIiByPSI0IiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIzNzAiIGN5PSI3MCIgcj0iMyIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iMTgwIiByPSIyLjUiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9IjcwIiBjeT0iMjAwIiByPSIyLjUiIG9wYWNpdHk9IjAuNSIvPjwvZz4KPC9zdmc+Cg==" alt="" width="96" height="96" style="border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.45)">
   <div><div style="font-weight:700;letter-spacing:.04em;color:#d8b35a;font-size:15px">Ministerio</div><h1 style="margin-top:2px">Unidos en Fe</h1></div><p>Grupo de estudio bíblico. Entrá para ver las reuniones, orar por los pedidos y seguir las enseñanzas.</p>
   <button class="btn gbtn" type="button" id="gIn"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-1 .7-2.3 1.1-3.8 1.1-2.9 0-5.4-2-6.3-4.6H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.7 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.1-3.1A11 11 0 0 0 2.1 7.1l3.6 2.8C6.6 7.3 9.1 5.4 12 5.4z"/></svg>Entrar con Google</button>
   <button class="btn ghost" type="button" id="aIn">Entrar sin cuenta</button>
   <p style="font-size:13px">Sin cuenta podés usar la app en este celular. Con Google, tus datos te siguen en cualquier dispositivo. Los administradores entran con Google.</p>
   <p class="meta" id="lErr" style="color:#ffb4a3"></p>
+  <div class="spin" role="status" aria-label="Cargando"><i></i><span>Abriendo…</span></div>
 </div></div>
 <div class="app">
 <aside>
@@ -621,6 +630,7 @@ label:has(#rVers){grid-column:1/-1}
   <button class="btn ghost" type="button" id="pendSalir">Cerrar sesión</button>
   <p class="meta" id="pdErr" style="color:#ffb4a3"></p>
 </div></div>
+<div class="netpill" id="sinRed" hidden role="status">Sin conexión · estás viendo lo último guardado</div>
 <div class="alert" id="offline" hidden>No se pudo conectar con los datos del grupo. Revisá la conexión y volvé a abrir la página.</div>
 
 <section id="v-inicio">
@@ -1110,7 +1120,7 @@ $('#admList').onclick=async e=>{const d=e.target.closest('[data-adm]');if(!d)ret
   const em=((S.admins||{}).emails||[]).filter(x=>x!==d.dataset.adm);try{await db.doc('config/admins').set({emails:em})}catch(err){toast('No se pudo quitar')}};
 function calcAdmin(){const e=(authUser&&!authUser.isAnonymous&&authUser.email||'').toLowerCase();isAdmin=!!e&&(e===ADMIN_PRINCIPAL||((S.admins||{}).emails||[]).includes(e));
   document.body.classList.toggle('lector',!isAdmin);$('#rol').textContent=isAdmin?'Administrador':'Miembro del grupo';show(location.hash.slice(1));renderAll();renderAdmins();window.evaluarAcceso&&evaluarAcceso()}
-$('#salir').onclick=$('#salir2').onclick=()=>{try{firebase.auth().signOut().then(()=>location.reload())}catch(e){location.reload()}};
+$('#salir').onclick=$('#salir2').onclick=()=>{try{firebase.auth().signOut().then(()=>db.terminate()).then(()=>db.clearPersistence()).catch(()=>{}).finally(()=>location.reload())}catch(e){location.reload()}};
 
 /* notificaciones */
 window.registrarPush=async silencioso=>{try{const V=self.VAPID_KEY;if(!V||/PEGAR/.test(V)||!db||!uid||!firebase.messaging)return false;
@@ -1129,12 +1139,13 @@ $('#instBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.u
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* datos compartidos (Firebase) */
-(()=>{if(!window.firebase||!window.FIREBASE_CONFIG||!FIREBASE_CONFIG.apiKey||/PEGAR/.test(FIREBASE_CONFIG.apiKey)){$('#login').hidden=true;$('#offline').textContent='Falta configurar Firebase: completá el archivo firebase-config.js (mirá la guía).';$('#offline').hidden=false;return}
-  firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();const auth=firebase.auth();
+(()=>{if(!window.firebase){$('#login').hidden=true;$('#offline').textContent='Sin conexión a internet. Abrí la app de nuevo cuando tengas señal.';$('#offline').hidden=false;return}
+  if(!window.FIREBASE_CONFIG||!FIREBASE_CONFIG.apiKey||/PEGAR/.test(FIREBASE_CONFIG.apiKey)){$('#login').hidden=true;$('#offline').textContent='Falta configurar Firebase: completá el archivo firebase-config.js (mirá la guía).';$('#offline').hidden=false;return}
+  firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}const auth=firebase.auth();
   $('#gIn').onclick=()=>{$('#lErr').textContent='';const p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(e=>{if(/popup/.test(e.code||''))auth.signInWithRedirect(p);else $('#lErr').textContent='No se pudo entrar con Google ('+(e.code||'error')+').'})};
   $('#aIn').onclick=()=>{$('#lErr').textContent='';auth.signInAnonymously().catch(e=>{$('#lErr').textContent='No se pudo entrar ('+(e.code||'error')+').'})};
   let started=false;
-  auth.onAuthStateChanged(async u=>{authUser=u;$('#login').hidden=!!u;if(!u)return;uid=u.uid;
+  auth.onAuthStateChanged(async u=>{authUser=u;$('#login').classList.remove('cargando');$('#login').hidden=!!u;if(!u)return;uid=u.uid;
     try{const d=await db.doc('data/users/'+uid+'/perfil').get();const pp=d.exists&&d.data().pais;if(pp&&PAISES.some(x=>x[0]===pp)){miPais=pp;try{localStorage.setItem('ufe-pais',pp)}catch(e){}}}catch(e){}
     calcAdmin();if('Notification' in window&&Notification.permission==='granted')setTimeout(()=>registrarPush(true),1500);if(started)return;started=true;
     const timer=setTimeout(()=>{$('#offline').hidden=false},10000);
@@ -1474,6 +1485,10 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  setInterval(conectar,1500);
  const h=$('#fPet h2');new MutationObserver(()=>{$('#pVisBox').hidden=/Editar/.test(h.textContent||'')}).observe(h,{childList:true,characterData:true,subtree:true});
 }
+
+/* sin conexión y pantalla de carga */
+{const red=()=>{$('#sinRed').hidden=navigator.onLine};addEventListener('online',()=>{red();toast('Conexión recuperada')});addEventListener('offline',red);red();
+ setTimeout(()=>{const l=$('#login');if(l.classList.contains('cargando')){l.classList.remove('cargando')}},12000);}
 
 }
 </script>
