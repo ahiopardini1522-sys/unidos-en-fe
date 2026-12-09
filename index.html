@@ -566,6 +566,24 @@ label:has(#rVers){grid-column:1/-1}
 .tkl li .who .av{background-size:contain;background-position:center;background-repeat:no-repeat}
 .tkl .en{color:#fe2c55;font-weight:800}
 #tkBox{scroll-margin-top:20px}
+/* ===== Etapa A: formularios, íconos, accesibilidad ===== */
+input,textarea,select{font-weight:500}
+input::placeholder,textarea::placeholder{color:var(--soft);opacity:.65;font-weight:400}
+.ico{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+.ico.llena{fill:currentColor}
+.ag-ic{color:var(--olive)}.ag-ic .ico{width:18px;height:18px}
+.ag-ic.cum{background:light-dark(#fbeede,#3a2a17);color:light-dark(#b0612a,#f2b27a)}
+.pend-ic .ico{width:46px;height:46px;color:#d8b35a}
+.reg-ic{display:flex;gap:12px;align-items:center}.reg-ic>.ico{width:24px;height:24px;color:var(--olive)}
+.seg button .ico{vertical-align:-.22em}
+.filepick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
+.filepick .fname{font-weight:500;overflow-wrap:anywhere}
+:where(a,button,summary,[tabindex]):focus-visible{outline:3px solid var(--olive);outline-offset:2px;border-radius:8px}
+.verse :where(a,button):focus-visible,.head :where(a,button):focus-visible,aside :where(a,button):focus-visible,.login :where(a,button):focus-visible{outline-color:var(--gold)}
+.btn.sm{min-height:38px}
+.card-h>a.meta{white-space:nowrap;flex:none}
+@media(max-width:520px){.rfila{grid-template-columns:minmax(0,1fr)!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .ag-dia{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);padding:12px 0 2px;border:0!important}
 .ag-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:17px;background:var(--tint)}
 .ag-row{display:flex;gap:12px;align-items:center}
@@ -644,7 +662,7 @@ label:has(#rVers){grid-column:1/-1}
   <div><div style="font-weight:700;letter-spacing:.04em;color:#d8b35a;font-size:15px">Ministerio</div><h1 style="margin-top:2px">Unidos en Fe</h1></div>
   <div id="pendForm" style="display:grid;gap:14px;width:100%"><p>¡Qué alegría que quieras sumarte! Para cuidar la privacidad de los hermanos, un administrador aprueba a cada persona nueva. Completá tus datos y enviá tu pedido.</p>
     <form id="fPend" class="pf"><label>Nombre y apellido<input id="pdNom" required maxlength="80" autocomplete="name"></label><label>País<select id="pdPais"></select></label><label>Teléfono (con característica)<input id="pdTel" maxlength="30" inputmode="tel" placeholder="11 2345 6789" autocomplete="tel"></label><label>Cumpleaños (día/mes)<input id="pdCum" maxlength="5" placeholder="15/03" pattern="\d{1,2}/\d{1,2}" inputmode="numeric"></label><button class="btn gbtn" id="pdBtn">Enviar mi pedido para entrar</button></form></div>
-  <div id="pendWait" hidden style="display:grid;gap:12px;justify-items:center"><div class="pend-ic" aria-hidden="true">🙏</div><p>Gracias, <b id="pendNom"></b>. Tu pedido para entrar al grupo ya llegó.</p><p>Cuando un administrador lo apruebe, la app se abre sola. Podés cerrarla y volver más tarde.</p></div>
+  <div id="pendWait" hidden style="display:grid;gap:12px;justify-items:center"><div class="pend-ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-7-10.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 16.6 12 21 12 21z"/></svg></div><p>Gracias, <b id="pendNom"></b>. Tu pedido para entrar al grupo ya llegó.</p><p>Cuando un administrador lo apruebe, la app se abre sola. Podés cerrarla y volver más tarde.</p></div>
   <button class="btn ghost" type="button" id="pendSalir">Cerrar sesión</button>
   <p class="meta" id="pdErr" style="color:#ffb4a3"></p>
 </div></div>
@@ -654,11 +672,11 @@ label:has(#rVers){grid-column:1/-1}
 <section id="v-inicio">
   <div class="head"><div><div id="vivoBan" hidden></div><h1 id="hello">Bienvenido</h1><p class="sub" id="today"></p></div><div class="acts"><a class="btn sm" href="#miem" onclick="setTimeout(()=>document.querySelector('.invite')?.scrollIntoView({behavior:'smooth',block:'center'}),80)">Invitar</a><button class="btn sm" type="button" id="notiBtn" hidden>Activar notificaciones</button><button class="btn sm temaBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="temaLbl">Modo oscuro</span></button><button class="btn sm" type="button" id="salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Cerrar sesión</button></div></div>
   <p class="meta" id="cuenta" style="margin:-12px 0 16px"></p>
-  <div class="reg" id="plHoy" hidden><div><b id="plHoyTxt"></b><div class="meta" id="plHoySub"></div></div><a class="btn pri" href="#ens">Ver mi lectura</a></div>
+  <div class="reg" id="plHoy" hidden><div class="reg-ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><div><b id="plHoyTxt"></b><div class="meta" id="plHoySub"></div></div></div><a class="btn pri" href="#ens">Ver mi lectura</a></div>
   <div class="reg adm" id="pendBanner" hidden><div><b id="pendBanTxt"></b><div class="meta">Revisalos y aprobá a quienes sean del grupo.</div></div><a class="btn pri" href="#miem">Ver pedidos</a></div>
   <div class="reg" id="regBanner" hidden><div><b>¡Bienvenido a Unidos en Fe!</b><div class="meta">Registrate para que el grupo te conozca y la app te muestre todo en tu hora.</div></div><a class="btn pri" href="#miem" id="regGo">Registrarme</a></div>
   <div class="g g32" style="margin-bottom:16px">
-    <div class="verse"><blockquote id="vTxt"></blockquote><div class="vf"><span id="vRef"></span><span class="vbt"><button type="button" id="vFav" aria-pressed="false">☆ Guardar</button><button type="button" id="vOtro">Otro versículo</button></span></div></div>
+    <div class="verse"><blockquote id="vTxt"></blockquote><div class="vf"><span id="vRef"></span><span class="vbt"><button type="button" id="vFav" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg> Guardar</button><button type="button" id="vOtro">Otro versículo</button></span></div></div>
     <div class="card nextc">
       <div class="meta">Próxima reunión</div>
       <div class="when" id="nWhen">—</div>
@@ -705,7 +723,7 @@ label:has(#rVers){grid-column:1/-1}
     <a class="btn" id="rShare" href="#" target="_blank" rel="noopener">Compartir resumen por WhatsApp</a></div>
   <div class="g g32">
     <div class="card">
-      <div class="r3" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)">
+      <div class="r3 rfila" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)">
         <label>Fecha<input type="date" id="rFecha"></label>
         <label>Tema que enseñó el pastor<input id="rTema" placeholder="Ej.: La fe de Abraham"></label>
         <label>Versículo base<input id="rVers" placeholder="Ej.: Hebreos 11:8"></label>
@@ -729,7 +747,7 @@ label:has(#rVers){grid-column:1/-1}
     <form class="card" id="fPet"><h2 style="margin-bottom:14px">Nueva petición</h2><div class="fs">
       <label>¿Quién pide oración?<input id="pPer" list="dlMiem" required></label>
       <label>Pedido<textarea id="pTxt" required placeholder="Por la salud de su mamá…"></textarea></label>
-      <div class="vis" id="pVisBox"><b>¿Quién puede verla?</b><div class="seg" id="pVis" role="radiogroup"><button type="button" role="radio" data-v="grupo" aria-pressed="true" aria-checked="true">Todo el grupo</button><button type="button" role="radio" data-v="priv" aria-pressed="false" aria-checked="false">🔒 Solo administradores</button></div><p class="meta" id="pVisAy">La ven todos los hermanos del grupo.</p></div>
+      <div class="vis" id="pVisBox"><b>¿Quién puede verla?</b><div class="seg" id="pVis" role="radiogroup"><button type="button" role="radio" data-v="grupo" aria-pressed="true" aria-checked="true">Todo el grupo</button><button type="button" role="radio" data-v="priv" aria-pressed="false" aria-checked="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Solo administradores</button></div><p class="meta" id="pVisAy">La ven todos los hermanos del grupo.</p></div>
       <button class="btn pri">Agregar petición</button></div></form>
   </div>
 </section>
@@ -738,7 +756,7 @@ label:has(#rVers){grid-column:1/-1}
   <div class="head"><div><h1>Enseñanzas</h1><p class="sub">Tu plan de lectura, tus versículos favoritos y los estudios del pastor.</p></div></div>
   <div class="g g2 esp" style="margin-bottom:16px">
     <div class="card" id="plBox"><div class="card-h" style="margin:0 0 6px"><h2>Mi plan de lectura</h2><span class="pill" id="plPill" hidden></span></div><div id="plBody"></div></div>
-    <div class="card" id="fvBox"><h2 style="margin-bottom:4px">Mis versículos favoritos</h2><p class="meta" style="margin:0 0 10px">Tocá «☆ Guardar» en el versículo del Inicio y queda acá.</p><div id="fvList"></div></div>
+    <div class="card" id="fvBox"><h2 style="margin-bottom:4px">Mis versículos favoritos</h2><p class="meta" style="margin:0 0 10px">Tocá «Guardar» en el versículo del Inicio y queda acá.</p><div id="fvList"></div></div>
   </div>
   <div class="card" style="margin-bottom:16px" id="eFilBox" hidden><div class="efil"><div class="seg" id="eAnios"></div><span class="meta" id="eCant"></span><button class="btn sm" type="button" id="eOrden">Más antiguas primero</button></div></div>
   <div class="g g32">
@@ -849,6 +867,8 @@ label:has(#rVers){grid-column:1/-1}
 <script>
 {
 const $=s=>document.querySelector(s);
+const ICO={libro:'<path d="M2 5h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>',torta:'<path d="M4 21h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/><path d="M4 16.5c2.7 1.6 5.3 1.6 8 0s5.3-1.6 8 0M12 12V8.5"/><path d="M12 4c1 1 1 2.2 0 3-1-.8-1-2 0-3z"/>',candado:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',estrella:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',corazon:'<path d="M12 21s-7-4.4-7-10.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 16.6 12 21 12 21z"/>'};
+const ico=(k,c)=>'<svg class="ico'+(c?' '+c:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO[k]+'</svg>';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -1015,7 +1035,7 @@ $('#rCsv').onclick=async()=>{const rs=Object.values(S.reuniones).sort((a,b)=>a.f
 /* oración */
 function renderOra(){const l=S.peticiones.filter(p=>(p.estado||'orando')===S.filtro).sort((a,b)=>(b.creado||0)-(a.creado||0));
   const pend=S.peticiones.filter(p=>p.estado!=='respondida');$('#cO').textContent='('+pend.length+')';$('#cR').textContent='('+(S.peticiones.length-pend.length)+')';
-  $('#pList').innerHTML=l.length?l.map(p=>'<div class="item"><div class="card-h" style="margin:0"><div class="who"><span class="av">'+esc(ini(p.persona))+'</span><div><b>'+esc(p.persona)+'</b><div class="meta">'+esc(p.fecha?fmtLargo(p.fecha):'')+(p.privada?'<span class="pill priv" title="Solo la ven los administradores y quien la escribió">🔒 Privada</span>':'')+'</div></div></div>'+(p.estado==='respondida'?'<span class="pill">Respondida'+(p.fechaResp?' el '+esc(fmtCorto(p.fechaResp)):'')+'</span>':'')+'</div><p>'+esc(p.pedido)+'</p>'+(p.testimonio?'<div class="testi"><b>Testimonio</b><p>'+esc(p.testimonio)+'</p></div>':'')+(abierto===p.id?'<div class="fs" style="margin:0 0 10px"><textarea id="tTxt" placeholder="¿Cómo respondió el Señor? (opcional)"></textarea><div class="acts"><button class="btn sm pri" data-resp="'+esc(p.id)+'">Guardar como respondida</button><button class="btn sm" data-cancel="1">Cancelar</button></div></div>':'')+'<div class="acts">'+(p.estado!=='respondida'?'<button class="btn sm" data-oro="'+esc(p.id)+'">Oré por esto'+(p.oraciones?' · '+(+p.oraciones):'')+'</button>':'')+'<button class="btn sm" data-tog="'+esc(p.id)+'">'+(p.estado==='respondida'?'Volver a orando':'Marcar como respondida')+'</button>'+(isAdmin||(uid&&p.autor===uid)?'<button class="btn sm" type="button" data-pedit="'+esc(p.id)+'">Editar</button>':'')+'<button class="btn sm del adm" data-del="'+esc(p.id)+'">Borrar</button></div></div>').join(''):'<div class="empty">'+(S.filtro==='orando'?'No hay pedidos pendientes.':'Todavía no hay oraciones respondidas.')+'</div>';
+  $('#pList').innerHTML=l.length?l.map(p=>'<div class="item"><div class="card-h" style="margin:0"><div class="who"><span class="av">'+esc(ini(p.persona))+'</span><div><b>'+esc(p.persona)+'</b><div class="meta">'+esc(p.fecha?fmtLargo(p.fecha):'')+(p.privada?'<span class="pill priv" title="Solo la ven los administradores y quien la escribió">'+ico('candado')+' Privada</span>':'')+'</div></div></div>'+(p.estado==='respondida'?'<span class="pill">Respondida'+(p.fechaResp?' el '+esc(fmtCorto(p.fechaResp)):'')+'</span>':'')+'</div><p>'+esc(p.pedido)+'</p>'+(p.testimonio?'<div class="testi"><b>Testimonio</b><p>'+esc(p.testimonio)+'</p></div>':'')+(abierto===p.id?'<div class="fs" style="margin:0 0 10px"><textarea id="tTxt" placeholder="¿Cómo respondió el Señor? (opcional)"></textarea><div class="acts"><button class="btn sm pri" data-resp="'+esc(p.id)+'">Guardar como respondida</button><button class="btn sm" data-cancel="1">Cancelar</button></div></div>':'')+'<div class="acts">'+(p.estado!=='respondida'?'<button class="btn sm" data-oro="'+esc(p.id)+'">Oré por esto'+(p.oraciones?' · '+(+p.oraciones):'')+'</button>':'')+'<button class="btn sm" data-tog="'+esc(p.id)+'">'+(p.estado==='respondida'?'Volver a orando':'Marcar como respondida')+'</button>'+(isAdmin||(uid&&p.autor===uid)?'<button class="btn sm" type="button" data-pedit="'+esc(p.id)+'">Editar</button>':'')+'<button class="btn sm del adm" data-del="'+esc(p.id)+'">Borrar</button></div></div>').join(''):'<div class="empty">'+(S.filtro==='orando'?'No hay pedidos pendientes.':'Todavía no hay oraciones respondidas.')+'</div>';
   $('#pFil').querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c.dataset.f===S.filtro));
   $('#pShare').href=wa('*Peticiones de oración, '+(S.cfg.nombre||'Unidos en Fe')+'*\n\n'+(pend.filter(p=>!p.privada).map(p=>'• '+p.persona+': '+p.pedido).join('\n')||'No hay pedidos pendientes.')+'\n\n«Orad unos por otros». Santiago 5:16');
 }
@@ -1370,7 +1390,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  setInterval(()=>renderTemaDia(),3000);renderTemaDia()}
 
 /* diseño 4: cielo según la hora, íconos de tarjetas, números animados */
-{const head=$('#v-inicio>.head');const cielo=()=>{const h=new Date().getHours();head.classList.toggle('noche',h>=20||h<6);head.classList.toggle('tarde',h>=17&&h<20)};cielo();setInterval(cielo,600000);
+{const head=$('#v-inicio>.head');const oscuro=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)};const cielo=()=>{const h=new Date().getHours(),o=oscuro();head.classList.toggle('noche',o||h>=20||h<6);head.classList.toggle('tarde',!o&&h>=17&&h<20)};new MutationObserver(()=>cielo()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>cielo())}catch(e){};cielo();setInterval(cielo,600000);
  document.querySelectorAll('#v-inicio .card-h h2').forEach(h=>{const k=h.textContent.trim();if(h.querySelector('.hico'))return;const s=document.createElement('span');s.className='hico';s.dataset.k=k;h.prepend(s)});
  const anim=el=>{const t=el.textContent.trim();const m=/^(\d+)(%?)$/.exec(t);if(!m||el.dataset.anim===t)return;el.dataset.anim=t;const to=+m[1];const from=+(el.dataset.prev||0);el.dataset.prev=to;if(from===to||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
    const t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/700);const v=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));el.dataset.anim=v+m[2];el.textContent=v+m[2];if(k<1)requestAnimationFrame(step);else{el.dataset.anim=t}};requestAnimationFrame(step)};
@@ -1544,16 +1564,16 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
    const pend=[];for(let i=0;i<hoy;i++)if(!L.has(i))pend.push(i);
    const fin=hecho>=D;
    $('#plPill').hidden=false;$('#plPill').textContent=Math.round(hecho*100/D)+'%';
-   const lec=i=>{const cs=diaCaps(P.id,i);return '<div class="plhoy'+(L.has(i)?' ok':'')+'"><div class="meta">Día '+(i+1)+' de '+D+(i===hoy?' · hoy':'')+'</div><div class="lec">'+esc(texto(cs))+'</div><div class="acts"><a class="btn sm" href="'+link(cs)+'" target="_blank" rel="noopener">Leer (RVR1960)</a>'+(L.has(i)?'<button class="btn sm" type="button" data-plno="'+i+'">✓ Leído · deshacer</button>':'<button class="btn sm pri" type="button" data-plsi="'+i+'">Ya lo leí</button>')+'</div></div>'};
+   const lec=i=>{const cs=diaCaps(P.id,i);return '<div class="plhoy'+(L.has(i)?' ok':'')+'"><div class="meta">Día '+(i+1)+' de '+D+(i===hoy?' · hoy':'')+'</div><div class="lec">'+esc(texto(cs))+'</div><div class="acts"><a class="btn sm" href="'+link(cs)+'" target="_blank" rel="noopener">Leer (RVR1960)</a>'+(L.has(i)?'<button class="btn sm" type="button" data-plno="'+i+'">'+ico('check')+' Leído · deshacer</button>':'<button class="btn sm pri" type="button" data-plsi="'+i+'">Ya lo leí</button>')+'</div></div>'};
    b.innerHTML='<div class="meta"><b style="color:var(--ink)">'+esc(pl.nom)+'</b> · empezaste el '+esc(fmtCorto(P.inicio))+'</div><div class="plbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+D+'" aria-valuenow="'+hecho+'"><i style="width:'+(hecho*100/D)+'%"></i></div><div class="meta">'+hecho+' de '+D+' días leídos'+(pend.length?' · '+pend.length+' para ponerte al día':'')+'</div>'
-     +(fin?'<div class="plhoy ok"><div class="lec">¡Terminaste el plan! 🙌</div><p class="meta" style="margin:0">«Lámpara es a mis pies tu palabra, y lumbrera a mi camino.» Salmos 119:105</p></div>':lec(hoy))
+     +(fin?'<div class="plhoy ok"><div class="lec">¡Terminaste el plan!</div><p class="meta" style="margin:0">«Lámpara es a mis pies tu palabra, y lumbrera a mi camino.» Salmos 119:105</p></div>':lec(hoy))
      +(pend.length&&!fin?'<details><summary class="meta" style="cursor:pointer">Ponerme al día ('+pend.length+')</summary>'+pend.slice(-7).reverse().map(lec).join('')+(pend.length>7?'<p class="meta">Se muestran los últimos 7 días pendientes.</p>':'')+'</details>':'')
      +'<div class="acts" style="margin-top:10px"><button class="btn sm" type="button" data-plcambiar="1">Cambiar o reiniciar el plan</button></div>';
    pintarHoy()};
  const pintarHoy=()=>{const box=$('#plHoy');if(!box)return;if(!P||!PLANES[P.id]){box.hidden=true;return}
    const D=PLANES[P.id].dias,i=Math.min(hoyIdx(),D-1),L=new Set(P.leidos||[]);
    if(L.size>=D||L.has(i)){box.hidden=true;return}
-   box.hidden=false;$('#plHoyTxt').textContent='📖 Tu lectura de hoy: '+texto(diaCaps(P.id,i));$('#plHoySub').textContent=PLANES[P.id].nom+' · día '+(i+1)+' de '+D};
+   box.hidden=false;$('#plHoyTxt').textContent='Tu lectura de hoy: '+texto(diaCaps(P.id,i));$('#plHoySub').textContent=PLANES[P.id].nom+' · día '+(i+1)+' de '+D};
  $('#plBody').onclick=async e=>{const t=e.target.closest('button');if(!t||!db||!uid)return;const d=t.dataset;
    if(d.plan){const v={id:d.plan,inicio:ymd(new Date()),leidos:[]};if(await guardarP(v)){elegir=false;toast('¡Plan elegido! Que la Palabra te bendiga')}return}
    if(d.plcambiar){elegir=true;pintarPlan();return}
@@ -1563,7 +1583,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  // favoritos
  const vActual=()=>{const t=($('#vTxt').textContent||'').replace(/^«|»$/g,'');const r=($('#vRef').textContent||'').split(' · ')[0];return{t,r}};
  const esFav=v=>(F.lista||[]).some(x=>x.t===v.t&&x.r===v.r);
- const pintarFavBtn=()=>{const on=esFav(vActual());const b=$('#vFav');b.setAttribute('aria-pressed',on);b.textContent=on?'★ Guardado':'☆ Guardar'};
+ const pintarFavBtn=()=>{const on=esFav(vActual());const b=$('#vFav');b.setAttribute('aria-pressed',on);b.innerHTML=ico('estrella',on?'llena':'')+(on?' Guardado':' Guardar')};
  const pintarFavs=()=>{const L=F.lista||[];$('#fvList').innerHTML=L.length?L.slice().reverse().map((v,k)=>'<div class="fv"><q>«'+esc(v.t)+'»</q><div class="meta">'+esc(v.r)+'</div><div class="acts"><a class="btn sm" href="'+wa('«'+v.t+'» '+v.r)+'" target="_blank" rel="noopener">Compartir</a>'+(v.r?'<a class="btn sm" href="'+linkRef(v.r)+'" target="_blank" rel="noopener">Ver en RVR1960</a>':'')+'<button class="btn sm del" type="button" data-fvq="'+(L.length-1-k)+'">Quitar</button></div></div>').join(''):'<div class="empty" style="padding:16px 0">Todavía no guardaste versículos.</div>';pintarFavBtn()};
  const guardarF=async lista=>{try{await refF().set({lista});return true}catch(e){toast('No se pudo guardar');return false}};
  $('#vFav').onclick=async()=>{if(!db||!uid){toast('Entrá a la app para guardar favoritos');return}const v=vActual();if(!v.t)return;
@@ -1589,11 +1609,11 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 /* agenda del mes: reuniones + eventos + cumpleaños */
 window.agenda=(fut,row)=>{const now=Date.now(),lim=now+30*864e5,tzv=PA(miPais)[2],L=[];
   (S.cfg.horarios||[]).forEach(x=>{const tz=PA(x.pais||'AR')[2];const o=parts(now,tz);const[hh,mm]=(x.hora||'00:00').split(':').map(Number);const add=(x.dia-WD[o.weekday]+7)%7;
-    for(let k=0;k<6;k++){const t=zoned(+o.year,+o.month-1,+o.day+add+7*k,hh,mm,tz);if(t+2*3600e3<now||t>lim)continue;L.push({t,k:'reu',html:'<div class="ag-row"><span class="ag-ic" aria-hidden="true">📖</span><div><b>'+esc(x.titulo||'Reunión del grupo')+'</b><div class="meta">'+horaEn(t,miPais)+' h · Google Meet</div></div></div>'})}});
+    for(let k=0;k<6;k++){const t=zoned(+o.year,+o.month-1,+o.day+add+7*k,hh,mm,tz);if(t+2*3600e3<now||t>lim)continue;L.push({t,k:'reu',html:'<div class="ag-row"><span class="ag-ic">'+ico('libro')+'</span><div><b>'+esc(x.titulo||'Reunión del grupo')+'</b><div class="meta">'+horaEn(t,miPais)+' h · Google Meet</div></div></div>'})}});
   fut.forEach(e=>{const t=evT(e);if(t>lim)return;L.push({t,k:'ev',html:row(e,false).replace(/^<li>|<\/li>$/g,'')})});
   const hoy=new Date();hoy.setHours(0,0,0,0);
   (S.miembros||[]).forEach(m=>{const r=/^(\d{1,2})\/(\d{1,2})$/.exec(m.cumple||'');if(!r)return;let d=new Date(hoy.getFullYear(),+r[2]-1,+r[1]);if(d<hoy)d.setFullYear(d.getFullYear()+1);if(d.getTime()>lim)return;
-    L.push({t:d.getTime()+1,k:'cum',html:'<div class="ag-row"><span class="ag-ic" aria-hidden="true">🎂</span><div><b>Cumpleaños de '+esc(m.nombre)+'</b><div class="meta">¡Saludalo ese día!</div></div></div>'})});
+    L.push({t:d.getTime()+1,k:'cum',html:'<div class="ag-row"><span class="ag-ic cum">'+ico('torta')+'</span><div><b>Cumpleaños de '+esc(m.nombre)+'</b><div class="meta">¡Saludalo ese día!</div></div></div>'})});
   if(!L.length)return '<li class="meta">No hay nada agendado para los próximos 30 días.</li>';
   L.sort((a,b)=>a.t-b.t);let ult='',out='',n=0;
   for(const it of L){if(n>=12)break;n++;const dk=fmtEn(it.t,tzv,{year:'numeric',month:'2-digit',day:'2-digit'});
@@ -1601,6 +1621,17 @@ window.agenda=(fut,row)=>{const now=Date.now(),lim=now+30*864e5,tzv=PA(miPais)[2
     out+='<li>'+it.html+'</li>'}
   return out+(L.length>12?'<li class="meta">Y '+(L.length-12)+' más…</li>':'')};
 setInterval(()=>{if(!$('#v-inicio').hidden)renderEv()},5000);
+
+/* selector de archivos en español y nombres accesibles */
+{document.querySelectorAll('input[type=file]:not([hidden])').forEach(inp=>{const wrap=document.createElement('span');wrap.className='filepick';
+   const b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent=inp.multiple?'Elegir archivos':'Elegir archivo';
+   const n=document.createElement('span');n.className='meta fname';const def=inp.multiple?'Ningún archivo elegido':'Ningún archivo elegido';
+   const upd=()=>{const f=inp.files;n.textContent=f&&f.length?(f.length===1?f[0].name:f.length+' archivos elegidos'):def};
+   b.onclick=e=>{e.preventDefault();inp.click()};inp.addEventListener('change',upd);inp.hidden=true;inp.after(wrap);wrap.append(b,n);upd();
+   if(inp.form)inp.form.addEventListener('reset',()=>setTimeout(upd));setInterval(upd,1500)});
+ const nombrar=()=>document.querySelectorAll('button,a[href]').forEach(el=>{if(el.hasAttribute('aria-label')||el.textContent.trim())return;const t=el.getAttribute('title');if(t)el.setAttribute('aria-label',t)});
+ const ttl={'#acct':'Mi cuenta','.temaBtn':'Cambiar modo claro u oscuro'};Object.entries(ttl).forEach(([q,t])=>document.querySelectorAll(q).forEach(e=>{if(!e.getAttribute('aria-label')&&!e.textContent.trim())e.setAttribute('aria-label',t)}));
+ nombrar();setInterval(nombrar,4000)}
 
 }
 </script>
