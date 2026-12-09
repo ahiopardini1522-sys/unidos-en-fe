@@ -13,28 +13,74 @@ service cloud.firestore {
          email() in get(/databases/$(database)/documents/config/admins).data.emails));
     }
 
-    // Datos del grupo: todos los que entran leen, solo administradores cambian
-    match /config/{doc}      { allow read: if signedIn(); allow write: if isAdmin(); }
-    match /reuniones/{id}    { allow read: if signedIn(); allow write: if isAdmin(); }
-    match /ensenanzas/{id}   { allow read: if signedIn(); allow write: if isAdmin(); }
-    match /eventos/{id}      { allow read: if signedIn(); allow write: if isAdmin(); }
-    match /encuestas/{id}    { allow read: if signedIn(); allow write: if isAdmin(); }
+    // Miembro aprobado: tiene su ficha y no está pendiente.
+    // Las fichas viejas (sin el campo "aprobado") cuentan como aprobadas.
+    function miFicha() { return /databases/$(database)/documents/miembros/$(request.auth.uid); }
+    function aprobado() {
+      return signedIn() && exists(miFicha()) && get(miFicha()).data.get('aprobado', true) == true;
+    }
+    // Quién puede ver los datos del grupo
+    function puedeVer() { return isAdmin() || aprobado(); }
 
-    // PDF subidos (guardados en partes): todos leen, solo administradores suben
-    match /archivos/{id}     { allow read: if signedIn(); allow write: if isAdmin(); }
+    function texto(v, max) { return v is string && v.size() <= max; }
+    function nuevos() { return request.resource.data; }
+    function cambia() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
-    // Miembros: cada uno escribe solo su propia ficha; administradores, todas
-    match /miembros/{id}     { allow read: if signedIn(); allow write: if isAdmin() || (signedIn() && request.auth.uid == id); }
+    // Datos del grupo: solo miembros aprobados leen, solo administradores cambian
+    match /config/{doc}      { allow read: if puedeVer(); allow write: if isAdmin(); }
+    match /reuniones/{id}    { allow read: if puedeVer(); allow write: if isAdmin(); }
+    match /ensenanzas/{id}   { allow read: if puedeVer(); allow write: if isAdmin(); }
+    match /eventos/{id}      { allow read: if puedeVer(); allow write: if isAdmin(); }
+    match /encuestas/{id}    { allow read: if puedeVer(); allow write: if isAdmin(); }
+    match /archivos/{id}     { allow read: if puedeVer(); allow write: if isAdmin(); }
+
+    // Miembros
+    // - Cada persona puede leer su propia ficha (para saber si ya la aprobaron).
+    // - Al registrarse queda pendiente (aprobado = false). Solo un administrador la aprueba.
+    // - Nadie puede cambiarse a sí mismo el estado de aprobación.
+    function fichaValida() {
+      return nuevos().keys().hasOnly(['nombre','pais','tel','cumple','activo','creado','foto','aprobado']) &&
+        texto(nuevos().nombre, 80) && nuevos().nombre.size() > 0 &&
+        texto(nuevos().get('pais',''), 4) && texto(nuevos().get('tel',''), 30) &&
+        texto(nuevos().get('cumple',''), 5) && texto(nuevos().get('foto',''), 400000);
+    }
+    match /miembros/{id} {
+      allow get: if signedIn() && (request.auth.uid == id || puedeVer());
+      allow list: if puedeVer();
+      allow create: if isAdmin() || (signedIn() && request.auth.uid == id && fichaValida() && nuevos().aprobado == false);
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == id && fichaValida() &&
+        nuevos().get('aprobado', true) == resource.data.get('aprobado', true));
+      allow delete: if isAdmin();
+    }
 
     // Votos: cada uno solo el suyo
-    match /votos/{id}        { allow read: if signedIn(); allow write: if isAdmin() || (signedIn() && request.auth.uid == id); }
+    match /votos/{id}        { allow read: if puedeVer(); allow write: if isAdmin() || (puedeVer() && request.auth.uid == id); }
 
-    // Peticiones: todos agregan, marcan "oré" y respondidas; borrar solo administradores
-    match /peticiones/{id}   { allow read, create, update: if signedIn(); allow delete: if isAdmin(); }
+    // Peticiones
+    // - Los miembros aprobados las leen y agregan.
+    // - Cualquiera suma "Oré por esto" o la marca como respondida, sin tocar el resto.
+    // - Quien la escribió puede editarla; borrar, solo administradores.
+    match /peticiones/{id} {
+      allow read: if puedeVer();
+      allow create: if puedeVer() && nuevos().autor == request.auth.uid &&
+        texto(nuevos().pedido, 3000) && texto(nuevos().persona, 120);
+      allow update: if isAdmin() || (puedeVer() && (
+        (cambia().hasOnly(['oraciones']) && nuevos().oraciones == resource.data.get('oraciones', 0) + 1) ||
+        (cambia().hasOnly(['estado','fechaResp','testimonio']) && texto(nuevos().get('testimonio',''), 3000)) ||
+        (resource.data.get('autor','') == request.auth.uid && !cambia().hasAny(['autor','oraciones']) &&
+          texto(nuevos().pedido, 3000) && texto(nuevos().persona, 120))
+      ));
+      allow delete: if isAdmin();
+    }
+
+    // Dispositivos que reciben avisos: cada uno registra y borra el suyo; nadie los lee desde la app
+    match /tokens/{t} {
+      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow read: if false;
+    }
 
     // Preferencias privadas de cada persona
-    // Dispositivos que reciben avisos: cada uno registra el suyo; nadie los lee desde la app
-    match /tokens/{t}        { allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid; allow delete: if signedIn(); allow read: if false; }
     match /data/users/{uid}/{doc=**} { allow read, write: if signedIn() && request.auth.uid == uid; }
   }
 }

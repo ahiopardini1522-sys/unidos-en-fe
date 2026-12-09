@@ -566,6 +566,11 @@ label:has(#rVers){grid-column:1/-1}
 .tkl li .who .av{background-size:contain;background-position:center;background-repeat:no-repeat}
 .tkl .en{color:#fe2c55;font-weight:800}
 #tkBox{scroll-margin-top:20px}
+#pend{z-index:29;overflow-y:auto}
+.pf{display:grid;gap:10px;width:100%;text-align:left}
+.pf label{color:#eef2e6;font-size:13px;font-weight:700;display:grid;gap:5px}
+.pf input,.pf select{width:100%;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.95);color:#1e3011;padding:8px 12px;font:inherit;font-size:16px}
+.pend-ic{font-size:44px;line-height:1}
 .tkimgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .tkimg{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .tkimg b{font-size:13px;color:var(--soft);display:block;margin-bottom:6px}
@@ -606,11 +611,20 @@ label:has(#rVers){grid-column:1/-1}
 
 <main>
 <div class="live" id="live" hidden><span class="dot"></span><div><b>¡Estamos en vivo en Google Meet!</b><div id="liveSub"></div></div><div class="acts"><a class="btn" id="liveGo" href="#" target="_blank" rel="noopener">Entrar ahora</a><a class="btn adm" id="liveWa" href="#" target="_blank" rel="noopener">Avisar por WhatsApp</a></div></div>
+<div class="login" id="pend" hidden><div class="lbox">
+  <div><div style="font-weight:700;letter-spacing:.04em;color:#d8b35a;font-size:15px">Ministerio</div><h1 style="margin-top:2px">Unidos en Fe</h1></div>
+  <div id="pendForm" style="display:grid;gap:14px;width:100%"><p>¡Qué alegría que quieras sumarte! Para cuidar la privacidad de los hermanos, un administrador aprueba a cada persona nueva. Completá tus datos y enviá tu pedido.</p>
+    <form id="fPend" class="pf"><label>Nombre y apellido<input id="pdNom" required maxlength="80" autocomplete="name"></label><label>País<select id="pdPais"></select></label><label>Teléfono (con característica)<input id="pdTel" maxlength="30" inputmode="tel" placeholder="11 2345 6789" autocomplete="tel"></label><label>Cumpleaños (día/mes)<input id="pdCum" maxlength="5" placeholder="15/03" pattern="\d{1,2}/\d{1,2}" inputmode="numeric"></label><button class="btn gbtn" id="pdBtn">Enviar mi pedido para entrar</button></form></div>
+  <div id="pendWait" hidden style="display:grid;gap:12px;justify-items:center"><div class="pend-ic" aria-hidden="true">🙏</div><p>Gracias, <b id="pendNom"></b>. Tu pedido para entrar al grupo ya llegó.</p><p>Cuando un administrador lo apruebe, la app se abre sola. Podés cerrarla y volver más tarde.</p></div>
+  <button class="btn ghost" type="button" id="pendSalir">Cerrar sesión</button>
+  <p class="meta" id="pdErr" style="color:#ffb4a3"></p>
+</div></div>
 <div class="alert" id="offline" hidden>No se pudo conectar con los datos del grupo. Revisá la conexión y volvé a abrir la página.</div>
 
 <section id="v-inicio">
   <div class="head"><div><div id="vivoBan" hidden></div><h1 id="hello">Bienvenido</h1><p class="sub" id="today"></p></div><div class="acts"><a class="btn sm" href="#miem" onclick="setTimeout(()=>document.querySelector('.invite')?.scrollIntoView({behavior:'smooth',block:'center'}),80)">Invitar</a><button class="btn sm" type="button" id="notiBtn" hidden>Activar notificaciones</button><button class="btn sm temaBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="temaLbl">Modo oscuro</span></button><button class="btn sm" type="button" id="salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Cerrar sesión</button></div></div>
   <p class="meta" id="cuenta" style="margin:-12px 0 16px"></p>
+  <div class="reg adm" id="pendBanner" hidden><div><b id="pendBanTxt"></b><div class="meta">Revisalos y aprobá a quienes sean del grupo.</div></div><a class="btn pri" href="#miem">Ver pedidos</a></div>
   <div class="reg" id="regBanner" hidden><div><b>¡Bienvenido a Unidos en Fe!</b><div class="meta">Registrate para que el grupo te conozca y la app te muestre todo en tu hora.</div></div><a class="btn pri" href="#miem" id="regGo">Registrarme</a></div>
   <div class="g g32" style="margin-bottom:16px">
     <div class="verse"><blockquote id="vTxt"></blockquote><div class="vf"><span id="vRef"></span><button type="button" id="vOtro">Otro versículo</button></div></div>
@@ -705,6 +719,7 @@ label:has(#rVers){grid-column:1/-1}
 
 <section id="v-miem" hidden>
   <div class="head"><div><h1>Miembros</h1><p class="sub" id="mSub"></p></div></div>
+  <div class="card adm" id="pendBox" hidden style="margin-bottom:16px"><h2 style="margin-bottom:4px">Pedidos para entrar</h2><p class="meta" style="margin:0 0 12px">Estas personas se registraron y esperan tu aprobación. Hasta que las apruebes no ven los datos del grupo.</p><ul class="list" id="pendList"></ul></div>
   <div class="g g32">
     <div class="card"><div class="tbl"><table><thead><tr><th>Nombre</th><th class="hide-s">Asistencia</th><th>Estado</th><th></th></tr></thead><tbody id="mList"></tbody></table></div></div>
     <div class="g" style="align-content:start">
@@ -1029,7 +1044,7 @@ function renderYo(){const f=$('#fYo');if(!uid||!db){f.hidden=true;$('#regBanner'
   $('#yoTit').textContent=yo?'Mi perfil':'Registrate en el grupo';$('#yBtn').textContent=yo?'Guardar mis datos':'Registrarme';
   if(!f.contains(document.activeElement)){$('#yNom').value=yo?.nombre||'';$('#yTel').value=yo?.tel||'';$('#yCum').value=yo?.cumple||'';$('#yPais').innerHTML=optPaises(yo?.pais||miPais)}}
 $('#fYo').onsubmit=async e=>{e.preventDefault();if(!db||!uid)return;const yo=S.miembros.find(m=>m.id===uid);
-  const v={nombre:$('#yNom').value.trim(),pais:$('#yPais').value,tel:$('#yTel').value.trim(),cumple:$('#yCum').value.trim(),activo:true,creado:yo?.creado||Date.now(),foto:(yo&&yo.foto)||''};
+  const v={nombre:$('#yNom').value.trim(),pais:$('#yPais').value,tel:$('#yTel').value.trim(),cumple:$('#yCum').value.trim(),activo:true,creado:yo?.creado||Date.now(),foto:(yo&&yo.foto)||''};if(!yo)v.aprobado=!!isAdmin;
   try{await db.doc('miembros/'+uid).set(v);miPais=v.pais;try{localStorage.setItem('ufe-pais',miPais)}catch(e){}db.doc('data/users/'+uid+'/perfil').set({pais:miPais}).catch(()=>{});if(yo)toast('Datos guardados');else{$('#wTit').textContent='¡Bienvenido, '+v.nombre.split(' ')[0]+'!';$('#wTxt').textContent=S.cfg.bienvenida||'Nos alegra mucho que te sumes a '+(S.cfg.nombre||'Unidos en Fe')+'. Te esperamos en cada reunión para estudiar juntos la Palabra.';$('#welcome').hidden=false}renderNext()}catch(err){toast('No se pudo guardar el registro')}};
 const hoyArch=()=>ymd(new Date());
 $('#bkJson').onclick=async()=>{if(!downloads){toast('No se puede descargar acá');return}
@@ -1091,7 +1106,7 @@ $('#fAdm').onsubmit=async e=>{e.preventDefault();const x=$('#admMail').value.tri
 $('#admList').onclick=async e=>{const d=e.target.closest('[data-adm]');if(!d)return;if(d.dataset.ok!=='1'){d.dataset.ok='1';d.textContent='¿Seguro?';return}
   const em=((S.admins||{}).emails||[]).filter(x=>x!==d.dataset.adm);try{await db.doc('config/admins').set({emails:em})}catch(err){toast('No se pudo quitar')}};
 function calcAdmin(){const e=(authUser&&!authUser.isAnonymous&&authUser.email||'').toLowerCase();isAdmin=!!e&&(e===ADMIN_PRINCIPAL||((S.admins||{}).emails||[]).includes(e));
-  document.body.classList.toggle('lector',!isAdmin);$('#rol').textContent=isAdmin?'Administrador':'Miembro del grupo';show(location.hash.slice(1));renderAll();renderAdmins()}
+  document.body.classList.toggle('lector',!isAdmin);$('#rol').textContent=isAdmin?'Administrador':'Miembro del grupo';show(location.hash.slice(1));renderAll();renderAdmins();window.evaluarAcceso&&evaluarAcceso()}
 $('#salir').onclick=$('#salir2').onclick=()=>{try{firebase.auth().signOut().then(()=>location.reload())}catch(e){location.reload()}};
 
 /* notificaciones */
@@ -1122,9 +1137,9 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
     const timer=setTimeout(()=>{$('#offline').hidden=false},10000);
     const list=snap=>snap.docs.map(d=>({id:d.id,...d.data()}));
     const ok=()=>{clearTimeout(timer);$('#offline').hidden=true};
-    db.doc('config/admins').onSnapshot(d=>{S.admins=d.exists?d.data():{};calcAdmin()},()=>{});
+    db.doc('config/admins').onSnapshot(d=>{S.admins=d.exists?d.data():{};S.admLoaded=true;calcAdmin()},()=>{S.admLoaded=true;calcAdmin()});
     db.doc('config/grupo').onSnapshot(d=>{ok();if(d.exists)S.cfg={...S.cfg,...d.data()};S.cfgLoaded=true;renderNext();renderAjus();renderAsis()},()=>{});
-    db.collection('miembros').onSnapshot(s=>{ok();S.miembros=list(s);S.miemLoaded=true;renderYo();renderInicio();renderAsis();renderMiem()},()=>{});
+    db.collection('miembros').onSnapshot(s=>{ok();{const L=list(s);S.miembros=L.filter(m=>m.aprobado!==false);S.pendientes=L.filter(m=>m.aprobado===false)}window.renderPend&&renderPend();S.miemLoaded=true;renderYo();renderInicio();renderAsis();renderMiem()},()=>{});
     db.collection('reuniones').onSnapshot(s=>{ok();S.reuniones={};list(s).forEach(r=>S.reuniones[r.fecha||r.id]=r);renderInicio();renderAsis();renderMiem()},()=>{});
     db.collection('peticiones').onSnapshot(s=>{ok();S.peticiones=list(s);renderInicio();renderOra()},()=>{});
     db.collection('ensenanzas').onSnapshot(s=>{ok();S.ensenanzas=list(s);renderEns()},()=>{});
@@ -1406,6 +1421,40 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
    if(await guardar(L.map(p=>p.id===id?{...p,vivoHasta:on?Date.now()+HORAS_VIVO*3600000:0,desde:on?Date.now():0}:p))){const p=L.find(x=>x.id===id);toast(on?'¡Listo! '+(p?p.nombre:'')+' aparece en vivo en el Inicio':'Listo, ya no aparece en vivo')}};
  const conectar=()=>{if(subs||!db||!authUser)return;subs=true;db.doc('config/tiktok').onSnapshot(d=>{T.lista=(d.exists&&d.data().lista)||[];pintar()},()=>{})};
  setInterval(()=>{conectar();pintar()},2500);conectar();pintar()}
+
+/* aprobación de miembros nuevos */
+{let suscripto=false;
+ const pendiente=()=>!$('#pend').hidden;
+ window.evaluarAcceso=()=>{if(!authUser||!S.yoLoaded)return;
+   const esPrincipal=(authUser.email||'').toLowerCase()===ADMIN_PRINCIPAL&&!authUser.isAnonymous;
+   if(!S.admLoaded&&!esPrincipal)return;
+   const permitido=isAdmin||!!(S.yoDoc&&S.yoDoc.aprobado!==false);
+   if(permitido){if(S.fuePend){location.reload();return}$('#pend').hidden=true;return}
+   S.fuePend=true;$('#pend').hidden=false;$('#offline').hidden=true;
+   const yo=S.yoDoc;$('#pendForm').hidden=!!yo;$('#pendWait').hidden=!yo;
+   if(yo)$('#pendNom').textContent=yo.nombre||'';
+   else if(!$('#pdPais').options.length)$('#pdPais').innerHTML=optPaises(miPais)};
+ const conectar=()=>{if(suscripto||!db||!uid||!authUser)return;suscripto=true;
+   db.doc('miembros/'+uid).onSnapshot(d=>{S.yoDoc=d.exists?{id:d.id,...d.data()}:null;S.yoLoaded=true;evaluarAcceso()},()=>{S.yoDoc=null;S.yoLoaded=true;evaluarAcceso()})};
+ setInterval(()=>{conectar();if(pendiente())$('#offline').hidden=true},1500);
+ $('#pendSalir').onclick=()=>$('#salir').click();
+ $('#fPend').onsubmit=async e=>{e.preventDefault();if(!db||!uid)return;$('#pdErr').textContent='';
+   const cum=$('#pdCum').value.trim();if(cum&&!/^\d{1,2}\/\d{1,2}$/.test(cum)){$('#pdErr').textContent='El cumpleaños va como día/mes, por ejemplo 15/03.';return}
+   const v={nombre:$('#pdNom').value.trim(),pais:$('#pdPais').value,tel:$('#pdTel').value.trim(),cumple:cum,activo:true,creado:Date.now(),foto:'',aprobado:false};
+   if(!v.nombre){$('#pdErr').textContent='Escribí tu nombre.';return}
+   $('#pdBtn').disabled=true;
+   try{await db.doc('miembros/'+uid).set(v);miPais=v.pais;try{localStorage.setItem('ufe-pais',miPais)}catch(err){}db.doc('data/users/'+uid+'/perfil').set({pais:miPais}).catch(()=>{})}
+   catch(err){$('#pdErr').textContent='No se pudo enviar. Revisá la conexión y probá de nuevo.'}
+   $('#pdBtn').disabled=false};
+ window.renderPend=()=>{const L=(S.pendientes||[]).slice().sort((a,b)=>(a.creado||0)-(b.creado||0));const n=L.length;
+   $('#pendBox').hidden=!n;$('#pendBanner').hidden=!n;
+   $('#pendBanTxt').textContent=n===1?'1 persona espera tu aprobación para entrar':n+' personas esperan tu aprobación para entrar';
+   const pn=c=>{const x=PAISES.find(y=>y[0]===c);return x?x[1]:''};
+   $('#pendList').innerHTML=L.map(m=>'<li><span class="who"><span class="av">'+esc(ini(m.nombre||'?'))+'</span><span><b>'+esc(m.nombre||'Sin nombre')+'</b><br><span class="meta">'+esc([pn(m.pais),m.tel,m.creado?'pidió el '+new Date(m.creado).toLocaleDateString('es'):''].filter(Boolean).join(' · '))+'</span></span></span><span class="acts"><button class="btn sm pri" type="button" data-pok="'+esc(m.id)+'">Aprobar</button><button class="btn sm del" type="button" data-pno="'+esc(m.id)+'">Rechazar</button></span></li>').join('')};
+ $('#pendList').onclick=async e=>{const a=e.target.closest('[data-pok]'),r=e.target.closest('[data-pno]');
+   if(a){a.disabled=true;try{await db.doc('miembros/'+a.dataset.pok).update({aprobado:true});toast('¡Aprobado! Ya puede ver el grupo')}catch(err){a.disabled=false;toast('No se pudo aprobar')}return}
+   if(r){if(r.dataset.ok!=='1'){r.dataset.ok='1';r.textContent='¿Seguro?';return}try{await db.doc('miembros/'+r.dataset.pno).delete();toast('Pedido rechazado')}catch(err){toast('No se pudo rechazar')}}};
+}
 
 }
 </script>
