@@ -548,7 +548,21 @@ label:has(#rVers){grid-column:1/-1}
 .vb-otros a span{width:24px;height:24px;border-radius:50%;background:#555 center/cover no-repeat;border:2px solid #fe2c55;display:grid;place-items:center;font-size:10px}
 @keyframes vivoP{0%{box-shadow:0 0 0 4px #fe2c55,0 0 0 4px rgba(254,44,85,.5)}100%{box-shadow:0 0 0 4px #fe2c55,0 0 0 16px rgba(254,44,85,0)}}
 @media(prefers-reduced-motion:reduce){.vb-foto,.vb-badge i{animation:none}}
-@media(max-width:820px){#vivoBan{grid-template-columns:minmax(0,1fr);gap:12px;padding-top:4px}.vb-fotos,.vb-foto{width:92px;height:92px}#v-inicio>.head.envivo{padding-bottom:22px!important}}
+#v-inicio>.head.envivo>div:first-child{flex:1 1 100%}
+#v-inicio>.head.envivo>.acts{position:absolute;top:14px;right:14px;z-index:2}
+#vivoBan.conport{grid-template-columns:auto minmax(0,1fr);row-gap:0}
+.vb-port{grid-column:1/-1;display:block;width:100%;aspect-ratio:19/8;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+.vb-port img{display:block;width:100%;height:100%;object-fit:cover}
+#vivoBan.conport .vb-fotos{margin-top:-56px;margin-left:18px;align-self:start}
+#vivoBan.conport>div:last-child{padding-top:12px}
+#v-inicio>.head.envivo:has(.conport){padding:14px 14px 22px!important}
+#v-inicio>.head.envivo:has(.conport)>.acts{top:24px;right:24px}
+@media(min-width:821px){#vivoBan.conport{grid-template-columns:minmax(0,1.25fr) auto minmax(0,1fr);gap:0 20px;align-items:center}
+ #vivoBan.conport .vb-port{grid-column:1;grid-row:1}
+ #vivoBan.conport .vb-fotos{margin:0;grid-column:2;grid-row:1;align-self:center}
+ #vivoBan.conport>div:last-child{grid-column:3;grid-row:1;padding-top:44px}
+ #vivoBan.conport .vb-nom{font-size:clamp(22px,2.4vw,30px)}}
+@media(max-width:820px){#vivoBan{grid-template-columns:minmax(0,1fr);gap:12px;padding-top:4px}#vivoBan.conport{grid-template-columns:auto minmax(0,1fr);gap:0 12px}#vivoBan.conport .vb-fotos{margin-top:-40px;margin-left:10px}#vivoBan.conport>div:last-child{grid-column:1/-1}#v-inicio>.head.envivo:has(.conport)>.acts{top:20px;right:20px}.vb-fotos,.vb-foto{width:92px;height:92px}#v-inicio>.head.envivo{padding-bottom:22px!important}}
 .tkl li .who .av{background-size:cover;background-position:center}
 .tkl .en{color:#fe2c55;font-weight:800}
 #tkBox{scroll-margin-top:20px}
@@ -1338,42 +1352,49 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  const tkUrl=u=>'https://www.tiktok.com/@'+encodeURIComponent(u)+'/live';
  const hora=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
  const enVivo=p=>(+p.vivoHasta||0)>Date.now();
+ const IMG={};const imgSubs={};
+ const im=(p,k)=>(IMG[p.id]&&IMG[p.id][k])||p[k]||'';
+ const pedirImg=p=>{if(!p.img||imgSubs[p.id]||!db)return;imgSubs[p.id]=1;db.doc('config/tkimg_'+p.id).onSnapshot(d=>{IMG[p.id]=d.exists?d.data():{};ultimo='';pintar()},()=>{})};
  const bg=f=>f?' style="background-image:url(&quot;'+esc(f)+'&quot;)"':'';
  let ultimo='';
  const pintar=()=>{const head=$('#v-inicio>.head'),ban=$('#vivoBan');if(!head||!ban)return;
-   const vivos=(T.lista||[]).filter(enVivo).sort((a,b)=>(b.desde||0)-(a.desde||0));
+   (T.lista||[]).forEach(pedirImg);
+   const vivos=(T.lista||[]).filter(enVivo).sort((a,b)=>(b.desde||0)-(a.desde||0)).map(p=>({...p,foto:im(p,'foto'),logo:im(p,'logo'),portada:im(p,'portada')}));
    const clave=JSON.stringify(vivos);
    if(clave!==ultimo){ultimo=clave;
      if(vivos.length){const p=vivos[0],u=tkUrl(p.usuario);
-       ban.innerHTML='<div class="vb-fotos"><a class="vb-foto" href="'+u+'" target="_blank" rel="noopener" aria-label="Ver el vivo de '+esc(p.nombre)+'"'+bg(p.foto)+'>'+(p.foto?'':esc(ini(p.nombre)))+'</a>'+(p.logo?'<span class="vb-logo"'+bg(p.logo)+'></span>':'')+'</div>'
+       ban.classList.toggle('conport',!!p.portada);
+       ban.innerHTML=(p.portada?'<a class="vb-port" href="'+u+'" target="_blank" rel="noopener" aria-label="Ver el vivo de '+esc(p.nombre)+'"><img src="'+esc(p.portada)+'" alt=""></a>':'')+'<div class="vb-fotos"><a class="vb-foto" href="'+u+'" target="_blank" rel="noopener" aria-label="Ver el vivo de '+esc(p.nombre)+'"'+bg(p.foto)+'>'+(p.foto?'':esc(ini(p.nombre)))+'</a>'+(p.logo?'<span class="vb-logo"'+bg(p.logo)+'></span>':'')+'</div>'
         +'<div><span class="vb-badge"><i></i>En vivo en TikTok</span><div class="vb-nom">'+esc(p.nombre)+'</div><div class="vb-usr">@'+esc(p.usuario)+'</div><p class="vb-msg">'+esc(p.mensaje||MSG)+'</p>'
         +'<a class="btn vb-go" href="'+u+'" target="_blank" rel="noopener">Ver el vivo ahora</a>'
         +(vivos.length>1?'<div class="vb-otros">También en vivo:'+vivos.slice(1).map(o=>'<a href="'+tkUrl(o.usuario)+'" target="_blank" rel="noopener"><span'+bg(o.foto)+'>'+(o.foto?'':esc(ini(o.nombre)))+'</span>'+esc(o.nombre)+'</a>').join('')+'</div>':'')+'</div>'}
      else ban.innerHTML=''}
-   const pt=vivos.length&&vivos[0].portada;if(pt){const v='linear-gradient(90deg,rgba(10,6,8,.88) 0%,rgba(10,6,8,.6) 55%,rgba(10,6,8,.25) 100%),url("'+pt+'") center/cover no-repeat';if(head.dataset.pt!==pt){head.dataset.pt=pt;head.style.setProperty('background',v,'important')}}else if(head.dataset.pt){delete head.dataset.pt;head.style.removeProperty('background')}
+   if(head.dataset.pt){delete head.dataset.pt;head.style.removeProperty('background')}
    ban.hidden=!vivos.length;head.classList.toggle('envivo',!!vivos.length);
    pintarLista()};
  const pintarLista=()=>{const ul=$('#tkList');if(!ul)return;const L=T.lista||[];
-   const h=L.length?L.map(p=>{const v=enVivo(p);return '<li><span class="who"><span class="av"'+bg(p.foto)+'>'+(p.foto?'':esc(ini(p.nombre)))+'</span><span><b>'+esc(p.nombre)+'</b><br><span class="meta">@'+esc(p.usuario)+(v?' · <span class="en">En vivo hasta las '+hora(p.vivoHasta)+'</span>':'')+'</span></span></span><span class="acts">'+(v?'<button class="btn sm" type="button" data-tkoff="'+esc(p.id)+'">Terminó</button>':'<button class="btn sm pri" type="button" data-tkon="'+esc(p.id)+'">Está en vivo</button>')+'<button class="btn sm" type="button" data-tked="'+esc(p.id)+'">Editar</button><button class="btn sm del" type="button" data-tkdel="'+esc(p.id)+'">Quitar</button></span></li>'}).join(''):'<li class="meta">Todavía no hay nadie en la lista. Agregá a las personas que hacen vivos en TikTok.</li>';
+   const h=L.length?L.map(p=>{const v=enVivo(p);const pf=im(p,'foto');return '<li><span class="who"><span class="av"'+bg(pf)+'>'+(pf?'':esc(ini(p.nombre)))+'</span><span><b>'+esc(p.nombre)+'</b><br><span class="meta">@'+esc(p.usuario)+(v?' · <span class="en">En vivo hasta las '+hora(p.vivoHasta)+'</span>':'')+'</span></span></span><span class="acts">'+(v?'<button class="btn sm" type="button" data-tkoff="'+esc(p.id)+'">Terminó</button>':'<button class="btn sm pri" type="button" data-tkon="'+esc(p.id)+'">Está en vivo</button>')+'<button class="btn sm" type="button" data-tked="'+esc(p.id)+'">Editar</button><button class="btn sm del" type="button" data-tkdel="'+esc(p.id)+'">Quitar</button></span></li>'}).join(''):'<li class="meta">Todavía no hay nadie en la lista. Agregá a las personas que hacen vivos en TikTok.</li>';
    if(ul.dataset.h!==h){ul.dataset.h=h;ul.innerHTML=h}};
  const guardar=async lista=>{try{await db.doc('config/tiktok').set({lista});return true}catch(e){toast('No se pudo guardar');return false}};
- const recorte=(f,N)=>new Promise((ok,no)=>{const im=new Image();const u=URL.createObjectURL(f);im.onload=()=>{URL.revokeObjectURL(u);const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');const m=Math.min(im.naturalWidth,im.naturalHeight);x.fillStyle='#fff';x.fillRect(0,0,N,N);x.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,N,N);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
- const portada=f=>new Promise((ok,no)=>{const im=new Image();const u=URL.createObjectURL(f);im.onload=()=>{URL.revokeObjectURL(u);const W=760,H=320,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const r=Math.max(W/im.naturalWidth,H/im.naturalHeight);const w=im.naturalWidth*r,h=im.naturalHeight*r;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);ok(c.toDataURL('image/jpeg',.74))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
+ const recorte=(f,N)=>new Promise((ok,no)=>{const im=new Image();const u=URL.createObjectURL(f);im.onload=()=>{URL.revokeObjectURL(u);const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');const m=Math.min(im.naturalWidth,im.naturalHeight);x.fillStyle='#fff';x.fillRect(0,0,N,N);x.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)*(im.naturalHeight>im.naturalWidth?.15:.5),m,m,0,0,N,N);ok(c.toDataURL('image/jpeg',.88))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
+ const portada=f=>new Promise((ok,no)=>{const im=new Image();const u=URL.createObjectURL(f);im.onload=()=>{URL.revokeObjectURL(u);const W=1520,H=640,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const r=Math.max(W/im.naturalWidth,H/im.naturalHeight);const w=im.naturalWidth*r,h=im.naturalHeight*r;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);ok(c.toDataURL('image/jpeg',.85))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
  const fm=$('#fTk');
  const limpiar=()=>{fm.reset();delete fm.dataset.edit;$('#tkBtn').textContent='Agregar a la lista';$('#tkCan').hidden=true};
  $('#tkCan').onclick=limpiar;
  fm.onsubmit=async e=>{e.preventDefault();if(!db||!isAdmin){toast('Solo los administradores pueden cambiar esto');return}
    const nombre=$('#tkNom').value.trim(),u=usr($('#tkUsr').value),mensaje=$('#tkMsg').value.trim();if(!nombre||!u){toast('Escribí el nombre y el usuario de TikTok');return}
    const prev=fm.dataset.edit&&(T.lista||[]).find(p=>p.id===fm.dataset.edit);
-   let foto=prev?prev.foto||'':'',logo=prev?prev.logo||'':'',port=prev?prev.portada||'':'';
+   let foto=prev?im(prev,'foto'):'',logo=prev?im(prev,'logo'):'',port=prev?im(prev,'portada'):'';
    const f=$('#tkFoto').files[0],l=$('#tkLogo').files[0],pp=$('#tkPort').files[0];
-   try{if(f)foto=await recorte(f,240);if(l)logo=await recorte(l,120);if(pp)port=await portada(pp)}catch(err){toast('No se pudo leer una de las imágenes')}
-   const p={...(prev||{id:Date.now().toString(36),vivoHasta:0}),nombre,usuario:u,mensaje,foto,logo,portada:port};
+   try{if(f)foto=await recorte(f,480);if(l)logo=await recorte(l,200);if(pp)port=await portada(pp)}catch(err){toast('No se pudo leer una de las imágenes')}
+   const base={...(prev||{id:Date.now().toString(36),vivoHasta:0})};delete base.foto;delete base.logo;delete base.portada;
+   const p={...base,nombre,usuario:u,mensaje,img:true};
+   try{await db.doc('config/tkimg_'+p.id).set({foto,logo,portada:port});IMG[p.id]={foto,logo,portada:port}}catch(err){toast(/exceed|size|bytes/i.test(String(err&&err.message))?'Las imágenes son muy pesadas, probá con otras':'No se pudieron guardar las imágenes');return}
    const L=prev?(T.lista||[]).map(x=>x.id===prev.id?p:x):[...(T.lista||[]),p];
    if(await guardar(L)){toast(prev?'Cambios guardados':nombre+' agregado a la lista');limpiar()}};
  $('#tkList').onclick=async e=>{const b=e.target.closest('[data-tkon],[data-tkoff],[data-tkdel],[data-tked]');if(!b)return;const L=[...(T.lista||[])];
    if(b.dataset.tked){const p=L.find(x=>x.id===b.dataset.tked);if(!p)return;fm.dataset.edit=p.id;$('#tkNom').value=p.nombre||'';$('#tkUsr').value='@'+(p.usuario||'');$('#tkMsg').value=p.mensaje||'';$('#tkBtn').textContent='Guardar cambios';$('#tkCan').hidden=false;fm.scrollIntoView({behavior:'smooth',block:'center'});return}
-   if(b.dataset.tkdel){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro?';return}await guardar(L.filter(p=>p.id!==b.dataset.tkdel));return}
+   if(b.dataset.tkdel){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro?';return}const did=b.dataset.tkdel;if(await guardar(L.filter(p=>p.id!==did)))db.doc('config/tkimg_'+did).delete().catch(()=>{});return}
    const id=b.dataset.tkon||b.dataset.tkoff;const on=!!b.dataset.tkon;
    if(await guardar(L.map(p=>p.id===id?{...p,vivoHasta:on?Date.now()+HORAS_VIVO*3600000:0,desde:on?Date.now():0}:p))){const p=L.find(x=>x.id===id);toast(on?'¡Listo! '+(p?p.nombre:'')+' aparece en vivo en el Inicio':'Listo, ya no aparece en vivo')}};
  const conectar=()=>{if(subs||!db||!authUser)return;subs=true;db.doc('config/tiktok').onSnapshot(d=>{T.lista=(d.exists&&d.data().lista)||[];pintar()},()=>{})};
