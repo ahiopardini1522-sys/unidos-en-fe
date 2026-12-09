@@ -567,6 +567,21 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  const MSG='¡Estamos en vivo alabando al Señor y compartiendo la Palabra! Sumate.';
  const usr=v=>String(v||'').trim().replace(/^https?:\/\/(www\.|m\.|vm\.)?tiktok\.com\//i,'').replace(/\/.*$/,'').replace(/^@+/,'').replace(/[?#].*$/,'');
  const tkUrl=u=>'https://www.tiktok.com/@'+encodeURIComponent(u)+'/live';
+ const andro=/Android/i.test(navigator.userAgent);
+ const tkLink=u=>{const w=tkUrl(u);return andro?'intent://www.tiktok.com/@'+encodeURIComponent(u)+'/live#Intent;scheme=https;package=com.zhiliaoapp.musically;S.browser_fallback_url='+encodeURIComponent(w)+';end':w};
+ const tkA=u=>'href="'+esc(tkLink(u))+'"'+(andro?'':' target="_blank" rel="noopener"');
+ let avisados=null;
+ const avisar=vivos=>{const ks=new Set(vivos.map(p=>p.id+'_'+(p.desde||0)));if(avisados===null){avisados=ks;return}
+   vivos.filter(p=>!avisados.has(p.id+'_'+(p.desde||0))).forEach(p=>{
+     toast('🔴 '+p.nombre+' está en vivo en TikTok');
+     try{const a=new AudioContext();[0,.25].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.15,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.2);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.2)})}catch(e){}
+     try{if('Notification' in window&&Notification.permission==='granted'){const t='🔴 '+p.nombre+' está en vivo en TikTok',op={body:(p.mensaje||'Tocá para ver el vivo y alabar juntos al Señor.'),icon:'icon-192.png',badge:'icon-192.png',tag:'tiktok-'+p.id,data:{url:location.origin+location.pathname+'#tiktok='+encodeURIComponent(p.id)}};
+       (navigator.serviceWorker?navigator.serviceWorker.ready.then(r=>r.showNotification(t,op)):Promise.reject()).catch(()=>new Notification(t,op))}}catch(e){}});
+   avisados=ks};
+ window.irTikTok=id=>{const p=(T.lista||[]).find(x=>x.id===id);if(!p)return false;history.replaceState(null,'','#inicio');show('inicio');
+   const bar=document.createElement('div');bar.className='meetgo';bar.innerHTML='<b>'+esc(p.nombre)+' está en vivo</b><a class="btn pri" '+tkA(p.usuario)+'>Ver el vivo</a><button class="btn sm" type="button" aria-label="Cerrar">✕</button>';
+   bar.querySelector('button').onclick=()=>bar.remove();bar.querySelector('a').addEventListener('click',()=>setTimeout(()=>bar.remove(),400));document.body.appendChild(bar);
+   try{location.href=tkLink(p.usuario)}catch(e){}return true};
  const hora=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
  const enVivo=p=>(+p.vivoHasta||0)>Date.now();
  const IMG={};const imgSubs={};
@@ -577,14 +592,15 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  const pintar=()=>{const head=$('#v-inicio>.head'),ban=$('#vivoBan');if(!head||!ban)return;
    (T.lista||[]).forEach(pedirImg);
    const vivos=(T.lista||[]).filter(enVivo).sort((a,b)=>(b.desde||0)-(a.desde||0)).map(p=>({...p,foto:im(p,'foto'),logo:im(p,'logo'),portada:''}));
+   if(T.cargado)avisar(vivos);
    const clave=JSON.stringify(vivos);
    if(clave!==ultimo){ultimo=clave;
      if(vivos.length){const p=vivos[0],u=tkUrl(p.usuario);
        ban.classList.toggle('conport',!!p.portada);
-       ban.innerHTML=(p.portada?'<a class="vb-port" href="'+u+'" target="_blank" rel="noopener" aria-label="Ver el vivo de '+esc(p.nombre)+'"><img src="'+esc(p.portada)+'" alt=""></a>':'')+'<div class="vb-fotos"><a class="vb-foto" href="'+u+'" target="_blank" rel="noopener" aria-label="Ver el vivo de '+esc(p.nombre)+'"'+bg(p.foto)+'>'+(p.foto?'':esc(ini(p.nombre)))+'</a>'+(p.logo?'<span class="vb-logo"'+bg(p.logo)+'></span>':'')+'</div>'
+       ban.innerHTML=(p.portada?'<a class="vb-port" href="'+u+'" target="_blank" rel="noopener" aria-label="Ver el vivo de '+esc(p.nombre)+'"><img src="'+esc(p.portada)+'" alt=""></a>':'')+'<div class="vb-fotos"><a class="vb-foto" '+tkA(p.usuario)+' aria-label="Ver el vivo de '+esc(p.nombre)+'"'+bg(p.foto)+'>'+(p.foto?'':esc(ini(p.nombre)))+'</a>'+(p.logo?'<span class="vb-logo"'+bg(p.logo)+'></span>':'')+'</div>'
         +'<div><span class="vb-badge"><i></i>En vivo en TikTok</span><div class="vb-nom">'+esc(p.nombre)+'</div><div class="vb-usr">@'+esc(p.usuario)+'</div><p class="vb-msg">'+esc(p.mensaje||MSG)+'</p>'
-        +'<a class="btn vb-go" href="'+u+'" target="_blank" rel="noopener">Ver el vivo ahora</a>'
-        +(vivos.length>1?'<div class="vb-otros">También en vivo:'+vivos.slice(1).map(o=>'<a href="'+tkUrl(o.usuario)+'" target="_blank" rel="noopener"><span'+bg(o.foto)+'>'+(o.foto?'':esc(ini(o.nombre)))+'</span>'+esc(o.nombre)+'</a>').join('')+'</div>':'')+'</div>'}
+        +'<a class="btn vb-go" '+tkA(p.usuario)+'>Ver el vivo ahora</a>'
+        +(vivos.length>1?'<div class="vb-otros">También en vivo:'+vivos.slice(1).map(o=>'<a '+tkA(o.usuario)+'><span'+bg(o.foto)+'>'+(o.foto?'':esc(ini(o.nombre)))+'</span>'+esc(o.nombre)+'</a>').join('')+'</div>':'')+'</div>'}
      else ban.innerHTML=''}
    if(head.dataset.pt){delete head.dataset.pt;head.style.removeProperty('background')}
    ban.hidden=!vivos.length;head.classList.toggle('envivo',!!vivos.length);
@@ -614,7 +630,8 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
    if(b.dataset.tkdel){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro?';return}const did=b.dataset.tkdel;if(await guardar(L.filter(p=>p.id!==did)))db.doc('config/tkimg_'+did).delete().catch(()=>{});return}
    const id=b.dataset.tkon||b.dataset.tkoff;const on=!!b.dataset.tkon;
    if(await guardar(L.map(p=>p.id===id?{...p,vivoHasta:on?Date.now()+HORAS_VIVO*3600000:0,desde:on?Date.now():0}:p))){const p=L.find(x=>x.id===id);toast(on?'¡Listo! '+(p?p.nombre:'')+' aparece en vivo en el Inicio':'Listo, ya no aparece en vivo')}};
- const conectar=()=>{if(subs||!db||!authUser)return;subs=true;db.doc('config/tiktok').onSnapshot(d=>{T.lista=(d.exists&&d.data().lista)||[];pintar()},()=>{})};
+ const conectar=()=>{if(subs||!db||!authUser)return;subs=true;db.doc('config/tiktok').onSnapshot(d=>{T.lista=(d.exists&&d.data().lista)||[];T.cargado=true;pintar();const m=/^#tiktok=(.+)$/.exec(location.hash);if(m)irTikTok(decodeURIComponent(m[1]))},()=>{})};
+ addEventListener('hashchange',()=>{const m=/^#tiktok=(.+)$/.exec(location.hash);if(m&&T.cargado)irTikTok(decodeURIComponent(m[1]))});
  setInterval(()=>{conectar();pintar()},2500);conectar();pintar()}
 
 /* aprobación de miembros nuevos */
