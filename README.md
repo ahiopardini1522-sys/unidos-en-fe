@@ -12,7 +12,7 @@ Son unos 20 minutos y se hace una sola vez. Conviene hacerlo desde la computador
 
 ## 2. Publicarla en GitHub Pages
 1. En https://github.com tocá **New repository**. Nombre: `unidos-en-fe`, **Public**, y crealo.
-2. Tocá **uploading an existing file** y subí **todos** los archivos de esta carpeta (index.html, firebase-config.js, manifest.webmanifest, sw.js, icon-192.png, icon-512.png). Tocá **Commit changes**.
+2. Tocá **uploading an existing file** y subí **todos** los archivos de esta carpeta (index.html, app.js, firebase-config.js, manifest.webmanifest, sw.js, icon-192.png, icon-512.png). Tocá **Commit changes**.
 3. En el repositorio: **Settings > Pages**. En "Source" elegí **Deploy from a branch**, rama **main**, carpeta **/(root)** y **Save**.
 4. En uno o dos minutos la app queda en: `https://TU-USUARIO.github.io/unidos-en-fe/`
 
