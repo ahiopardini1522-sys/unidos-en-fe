@@ -566,6 +566,21 @@ label:has(#rVers){grid-column:1/-1}
 .tkl li .who .av{background-size:contain;background-position:center;background-repeat:no-repeat}
 .tkl .en{color:#fe2c55;font-weight:800}
 #tkBox{scroll-margin-top:20px}
+.vbt{display:inline-flex;gap:8px;flex-wrap:wrap}
+#vFav[aria-pressed=true]{background:#d8b35a!important;color:#2a2410!important;border-color:#d8b35a!important}
+.plbar{height:10px;border-radius:99px;background:var(--tint);overflow:hidden;margin:8px 0 4px}.plbar i{display:block;height:100%;background:var(--olive);border-radius:99px;transition:width .4s}
+.plhoy{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;display:grid;gap:8px}
+.plhoy .lec{font-size:19px;font-weight:800;line-height:1.25}
+.plhoy.ok{background:var(--tint)}
+.plopts{display:grid;gap:8px;margin-top:10px}
+.plopt{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:grid;gap:2px}
+.plopt:hover,.plopt:focus-visible{border-color:var(--olive)}
+.plopt b{font-size:15px}
+.platr{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.fv{padding:10px 0;border-bottom:1px solid var(--line)}.fv:last-child{border-bottom:0}
+.fv q{font-family:Lora,Georgia,serif;font-style:italic;font-size:16px;line-height:1.45;display:block;quotes:none}
+.fv .acts{margin-top:6px}
+.efil{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.efil .seg{flex-wrap:wrap}.efil .btn{margin-left:auto}
 .vis{display:grid;gap:6px}.vis>b{font-size:13px;color:var(--soft)}.vis .seg{flex-wrap:wrap;justify-self:start}.vis p{margin:0}
 .pill.priv{background:light-dark(#efe3f5,rgba(160,110,200,.22));color:light-dark(#6b3a87,#e2c8f2);margin-left:6px}
 .login.cargando .lbox>p,.login.cargando .lbox>.btn{display:none}
@@ -636,10 +651,11 @@ label:has(#rVers){grid-column:1/-1}
 <section id="v-inicio">
   <div class="head"><div><div id="vivoBan" hidden></div><h1 id="hello">Bienvenido</h1><p class="sub" id="today"></p></div><div class="acts"><a class="btn sm" href="#miem" onclick="setTimeout(()=>document.querySelector('.invite')?.scrollIntoView({behavior:'smooth',block:'center'}),80)">Invitar</a><button class="btn sm" type="button" id="notiBtn" hidden>Activar notificaciones</button><button class="btn sm temaBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="temaLbl">Modo oscuro</span></button><button class="btn sm" type="button" id="salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Cerrar sesión</button></div></div>
   <p class="meta" id="cuenta" style="margin:-12px 0 16px"></p>
+  <div class="reg" id="plHoy" hidden><div><b id="plHoyTxt"></b><div class="meta" id="plHoySub"></div></div><a class="btn pri" href="#ens">Ver mi lectura</a></div>
   <div class="reg adm" id="pendBanner" hidden><div><b id="pendBanTxt"></b><div class="meta">Revisalos y aprobá a quienes sean del grupo.</div></div><a class="btn pri" href="#miem">Ver pedidos</a></div>
   <div class="reg" id="regBanner" hidden><div><b>¡Bienvenido a Unidos en Fe!</b><div class="meta">Registrate para que el grupo te conozca y la app te muestre todo en tu hora.</div></div><a class="btn pri" href="#miem" id="regGo">Registrarme</a></div>
   <div class="g g32" style="margin-bottom:16px">
-    <div class="verse"><blockquote id="vTxt"></blockquote><div class="vf"><span id="vRef"></span><button type="button" id="vOtro">Otro versículo</button></div></div>
+    <div class="verse"><blockquote id="vTxt"></blockquote><div class="vf"><span id="vRef"></span><span class="vbt"><button type="button" id="vFav" aria-pressed="false">☆ Guardar</button><button type="button" id="vOtro">Otro versículo</button></span></div></div>
     <div class="card nextc">
       <div class="meta">Próxima reunión</div>
       <div class="when" id="nWhen">—</div>
@@ -716,7 +732,12 @@ label:has(#rVers){grid-column:1/-1}
 </section>
 
 <section id="v-ens" hidden>
-  <div class="head"><div><h1>Enseñanzas</h1><p class="sub">Los estudios del pastor con sus PDF y archivos.</p></div></div>
+  <div class="head"><div><h1>Enseñanzas</h1><p class="sub">Tu plan de lectura, tus versículos favoritos y los estudios del pastor.</p></div></div>
+  <div class="g g2 esp" style="margin-bottom:16px">
+    <div class="card" id="plBox"><div class="card-h" style="margin:0 0 6px"><h2>Mi plan de lectura</h2><span class="pill" id="plPill" hidden></span></div><div id="plBody"></div></div>
+    <div class="card" id="fvBox"><h2 style="margin-bottom:4px">Mis versículos favoritos</h2><p class="meta" style="margin:0 0 10px">Tocá «☆ Guardar» en el versículo del Inicio y queda acá.</p><div id="fvList"></div></div>
+  </div>
+  <div class="card" style="margin-bottom:16px" id="eFilBox" hidden><div class="efil"><div class="seg" id="eAnios"></div><span class="meta" id="eCant"></span><button class="btn sm" type="button" id="eOrden">Más antiguas primero</button></div></div>
   <div class="g g32">
     <div class="card"><input id="eBus" type="search" placeholder="Buscar por título, versículo o palabra…" style="margin-bottom:6px"><div id="eList"></div></div>
     <form class="card adm" id="fEns"><h2 style="margin-bottom:14px">Nueva enseñanza</h2><div class="fs">
@@ -1010,7 +1031,7 @@ $('#pList').onclick=async e=>{const t=e.target.closest('[data-tog]'),d=e.target.
 $('#eFecha').value=ymd(new Date());
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 $('#eBus').oninput=()=>renderEns();
-function renderEns(){const q=norm($('#eBus').value.trim());const l=[...S.ensenanzas].filter(x=>!q||norm(x.titulo+' '+x.desc+' '+(x.archivos||[]).map(a=>a.nombre).join(' ')).includes(q)).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+function renderEns(){const q=norm($('#eBus').value.trim());const an=window.eFiltro?eFiltro():null;const l=[...S.ensenanzas].filter(x=>!q||norm(x.titulo+' '+x.desc+' '+(x.archivos||[]).map(a=>a.nombre).join(' ')).includes(q)).filter(x=>!an||an.anio==='todos'||(x.fecha||'').slice(0,4)===an.anio).sort((a,b)=>an&&an.viejas?(a.fecha||'').localeCompare(b.fecha||''):(b.fecha||'').localeCompare(a.fecha||''));window.eInfo&&eInfo(l.length);
   if(q&&!l.length){$('#eList').innerHTML='<div class="empty">No hay enseñanzas que coincidan con la búsqueda.</div>';return}
   $('#eList').innerHTML=l.length?l.map(x=>'<div class="item"><div class="meta">'+esc(x.fecha?fmtLargo(x.fecha):'')+'</div><h2 style="margin:2px 0 4px">'+esc(x.titulo)+'</h2>'+(x.desc?'<p style="white-space:pre-wrap">'+esc(x.desc)+'</p>':'')+(x.archivos||[]).map(a=>window.archHtml?archHtml(a):'').join('')+'<div style="margin-top:10px"><button class="btn sm adm" type="button" data-eedit="'+esc(x.id)+'">Editar</button> <button class="btn sm del adm" data-edel="'+esc(x.id)+'">Borrar</button></div></div>').join(''):'<div class="empty">Acá van a quedar los estudios del pastor con sus PDF.</div>';
 }
@@ -1489,6 +1510,78 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 /* sin conexión y pantalla de carga */
 {const red=()=>{$('#sinRed').hidden=navigator.onLine};addEventListener('online',()=>{red();toast('Conexión recuperada')});addEventListener('offline',red);red();
  setTimeout(()=>{const l=$('#login');if(l.classList.contains('cargando')){l.classList.remove('cargando')}},12000);}
+
+/* vida espiritual: plan de lectura, favoritos y biblioteca */
+{const LIB=[['Génesis','Genesis',50],['Éxodo','Exodus',40],['Levítico','Leviticus',27],['Números','Numbers',36],['Deuteronomio','Deuteronomy',34],['Josué','Joshua',24],['Jueces','Judges',21],['Rut','Ruth',4],['1 Samuel','1 Samuel',31],['2 Samuel','2 Samuel',24],['1 Reyes','1 Kings',22],['2 Reyes','2 Kings',25],['1 Crónicas','1 Chronicles',29],['2 Crónicas','2 Chronicles',36],['Esdras','Ezra',10],['Nehemías','Nehemiah',13],['Ester','Esther',10],['Job','Job',42],['Salmos','Psalms',150],['Proverbios','Proverbs',31],['Eclesiastés','Ecclesiastes',12],['Cantares','Song of Songs',8],['Isaías','Isaiah',66],['Jeremías','Jeremiah',52],['Lamentaciones','Lamentations',5],['Ezequiel','Ezekiel',48],['Daniel','Daniel',12],['Oseas','Hosea',14],['Joel','Joel',3],['Amós','Amos',9],['Abdías','Obadiah',1],['Jonás','Jonah',4],['Miqueas','Micah',7],['Nahúm','Nahum',3],['Habacuc','Habakkuk',3],['Sofonías','Zephaniah',3],['Hageo','Haggai',2],['Zacarías','Zechariah',14],['Malaquías','Malachi',4],
+ ['Mateo','Matthew',28],['Marcos','Mark',16],['Lucas','Luke',24],['Juan','John',21],['Hechos','Acts',28],['Romanos','Romans',16],['1 Corintios','1 Corinthians',16],['2 Corintios','2 Corinthians',13],['Gálatas','Galatians',6],['Efesios','Ephesians',6],['Filipenses','Philippians',4],['Colosenses','Colossians',4],['1 Tesalonicenses','1 Thessalonians',5],['2 Tesalonicenses','2 Thessalonians',3],['1 Timoteo','1 Timothy',6],['2 Timoteo','2 Timothy',4],['Tito','Titus',3],['Filemón','Philemon',1],['Hebreos','Hebrews',13],['Santiago','James',5],['1 Pedro','1 Peter',5],['2 Pedro','2 Peter',3],['1 Juan','1 John',5],['2 Juan','2 John',1],['3 Juan','3 John',1],['Judas','Jude',1],['Apocalipsis','Revelation',22]];
+ const caps=(desde,hasta)=>{const L=[];LIB.slice(desde,hasta).forEach(b=>{for(let c=1;c<=b[2];c++)L.push([b,c])});return L};
+ const PLANES={
+  evangelios:{nom:'Los cuatro Evangelios en 30 días',desc:'Mateo, Marcos, Lucas y Juan: la vida de Jesús.',dias:30,caps:()=>caps(39,43)},
+  nt:{nom:'Nuevo Testamento en 90 días',desc:'De Mateo a Apocalipsis, unos 3 capítulos por día.',dias:90,caps:()=>caps(39,66)},
+  salprov:{nom:'Salmos y Proverbios en 60 días',desc:'Alabanza y sabiduría para cada día.',dias:60,caps:()=>[...caps(18,19),...caps(19,20)]},
+  biblia:{nom:'Toda la Biblia en un año',desc:'De Génesis a Apocalipsis, 3 o 4 capítulos por día.',dias:365,caps:()=>caps(0,66)}};
+ const CACHE={};const capsDe=id=>CACHE[id]||(CACHE[id]=PLANES[id].caps());
+ const diaCaps=(id,i)=>{const L=capsDe(id),D=PLANES[id].dias;return L.slice(Math.floor(i*L.length/D),Math.floor((i+1)*L.length/D))};
+ const texto=cs=>{if(!cs.length)return'';const g=[];cs.forEach(([b,c])=>{const u=g[g.length-1];if(u&&u.b===b&&u.h===c-1)u.h=c;else g.push({b,d:c,h:c})});
+   return g.map(x=>x.b[0]+' '+(x.d===x.h?x.d:x.d+'–'+x.h)).join(' · ')};
+ const link=cs=>{const g=[];cs.forEach(([b,c])=>{const u=g[g.length-1];if(u&&u.b===b&&u.h===c-1)u.h=c;else g.push({b,d:c,h:c})});
+   return 'https://www.biblegateway.com/passage/?search='+encodeURIComponent(g.map(x=>x.b[1]+' '+(x.d===x.h?x.d:x.d+'-'+x.h)).join('; '))+'&version=RVR1960'};
+ const linkRef=r=>'https://www.biblegateway.com/passage/?search='+encodeURIComponent(r)+'&version=RVR1960';
+ const diasEntre=(a,b)=>Math.round((parseYmd(b)-parseYmd(a))/864e5);
+ let P=null,F={lista:[]},cargado=false,susc=false,elegir=false;
+ const refP=()=>db.doc('data/users/'+uid+'/plan'),refF=()=>db.doc('data/users/'+uid+'/favs');
+ const guardarP=async v=>{try{await refP().set(v);return true}catch(e){toast('No se pudo guardar');return false}};
+ const hoyIdx=()=>P?Math.max(0,diasEntre(P.inicio,ymd(new Date()))):0;
+ const pintarPlan=()=>{const b=$('#plBody');if(!b)return;
+   if(!cargado){b.innerHTML='<p class="meta">Cargando…</p>';return}
+   if(!P||!PLANES[P.id]||elegir){$('#plPill').hidden=true;
+     b.innerHTML='<p class="meta" style="margin:0">Elegí un plan y la app te muestra qué leer cada día. Lo que marques queda guardado solo para vos.</p><div class="plopts">'+Object.entries(PLANES).map(([k,v])=>'<button class="plopt" type="button" data-plan="'+k+'"><b>'+esc(v.nom)+'</b><span class="meta">'+esc(v.desc)+'</span></button>').join('')+'</div>'+(P&&elegir?'<div class="acts" style="margin-top:10px"><button class="btn sm" type="button" data-plcancel="1">Seguir con mi plan</button></div>':'');
+     pintarHoy();return}
+   const pl=PLANES[P.id],D=pl.dias,L=new Set(P.leidos||[]),hoy=Math.min(hoyIdx(),D-1),hecho=L.size;
+   const pend=[];for(let i=0;i<hoy;i++)if(!L.has(i))pend.push(i);
+   const fin=hecho>=D;
+   $('#plPill').hidden=false;$('#plPill').textContent=Math.round(hecho*100/D)+'%';
+   const lec=i=>{const cs=diaCaps(P.id,i);return '<div class="plhoy'+(L.has(i)?' ok':'')+'"><div class="meta">Día '+(i+1)+' de '+D+(i===hoy?' · hoy':'')+'</div><div class="lec">'+esc(texto(cs))+'</div><div class="acts"><a class="btn sm" href="'+link(cs)+'" target="_blank" rel="noopener">Leer (RVR1960)</a>'+(L.has(i)?'<button class="btn sm" type="button" data-plno="'+i+'">✓ Leído · deshacer</button>':'<button class="btn sm pri" type="button" data-plsi="'+i+'">Ya lo leí</button>')+'</div></div>'};
+   b.innerHTML='<div class="meta"><b style="color:var(--ink)">'+esc(pl.nom)+'</b> · empezaste el '+esc(fmtCorto(P.inicio))+'</div><div class="plbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+D+'" aria-valuenow="'+hecho+'"><i style="width:'+(hecho*100/D)+'%"></i></div><div class="meta">'+hecho+' de '+D+' días leídos'+(pend.length?' · '+pend.length+' para ponerte al día':'')+'</div>'
+     +(fin?'<div class="plhoy ok"><div class="lec">¡Terminaste el plan! 🙌</div><p class="meta" style="margin:0">«Lámpara es a mis pies tu palabra, y lumbrera a mi camino.» Salmos 119:105</p></div>':lec(hoy))
+     +(pend.length&&!fin?'<details><summary class="meta" style="cursor:pointer">Ponerme al día ('+pend.length+')</summary>'+pend.slice(-7).reverse().map(lec).join('')+(pend.length>7?'<p class="meta">Se muestran los últimos 7 días pendientes.</p>':'')+'</details>':'')
+     +'<div class="acts" style="margin-top:10px"><button class="btn sm" type="button" data-plcambiar="1">Cambiar o reiniciar el plan</button></div>';
+   pintarHoy()};
+ const pintarHoy=()=>{const box=$('#plHoy');if(!box)return;if(!P||!PLANES[P.id]){box.hidden=true;return}
+   const D=PLANES[P.id].dias,i=Math.min(hoyIdx(),D-1),L=new Set(P.leidos||[]);
+   if(L.size>=D||L.has(i)){box.hidden=true;return}
+   box.hidden=false;$('#plHoyTxt').textContent='📖 Tu lectura de hoy: '+texto(diaCaps(P.id,i));$('#plHoySub').textContent=PLANES[P.id].nom+' · día '+(i+1)+' de '+D};
+ $('#plBody').onclick=async e=>{const t=e.target.closest('button');if(!t||!db||!uid)return;const d=t.dataset;
+   if(d.plan){const v={id:d.plan,inicio:ymd(new Date()),leidos:[]};if(await guardarP(v)){elegir=false;toast('¡Plan elegido! Que la Palabra te bendiga')}return}
+   if(d.plcambiar){elegir=true;pintarPlan();return}
+   if(d.plcancel){elegir=false;pintarPlan();return}
+   if(d.plsi||d.plno){const i=+(d.plsi||d.plno);const L=new Set(P.leidos||[]);d.plsi?L.add(i):L.delete(i);t.disabled=true;
+     if(await guardarP({...P,leidos:[...L].sort((a,b)=>a-b)})&&d.plsi)toast('¡Amén! Día '+(i+1)+' leído')}};
+ // favoritos
+ const vActual=()=>{const t=($('#vTxt').textContent||'').replace(/^«|»$/g,'');const r=($('#vRef').textContent||'').split(' · ')[0];return{t,r}};
+ const esFav=v=>(F.lista||[]).some(x=>x.t===v.t&&x.r===v.r);
+ const pintarFavBtn=()=>{const on=esFav(vActual());const b=$('#vFav');b.setAttribute('aria-pressed',on);b.textContent=on?'★ Guardado':'☆ Guardar'};
+ const pintarFavs=()=>{const L=F.lista||[];$('#fvList').innerHTML=L.length?L.slice().reverse().map((v,k)=>'<div class="fv"><q>«'+esc(v.t)+'»</q><div class="meta">'+esc(v.r)+'</div><div class="acts"><a class="btn sm" href="'+wa('«'+v.t+'» '+v.r)+'" target="_blank" rel="noopener">Compartir</a>'+(v.r?'<a class="btn sm" href="'+linkRef(v.r)+'" target="_blank" rel="noopener">Ver en RVR1960</a>':'')+'<button class="btn sm del" type="button" data-fvq="'+(L.length-1-k)+'">Quitar</button></div></div>').join(''):'<div class="empty" style="padding:16px 0">Todavía no guardaste versículos.</div>';pintarFavBtn()};
+ const guardarF=async lista=>{try{await refF().set({lista});return true}catch(e){toast('No se pudo guardar');return false}};
+ $('#vFav').onclick=async()=>{if(!db||!uid){toast('Entrá a la app para guardar favoritos');return}const v=vActual();if(!v.t)return;
+   const L=(F.lista||[]).slice();const k=L.findIndex(x=>x.t===v.t&&x.r===v.r);if(k>=0)L.splice(k,1);else L.push({...v,f:Date.now()});
+   if(await guardarF(L))toast(k>=0?'Quitado de tus favoritos':'Guardado en tus favoritos (Enseñanzas)')};
+ $('#fvList').onclick=async e=>{const b=e.target.closest('[data-fvq]');if(!b)return;const L=(F.lista||[]).slice();L.splice(+b.dataset.fvq,1);await guardarF(L)};
+ new MutationObserver(pintarFavBtn).observe($('#vTxt'),{childList:true,characterData:true,subtree:true});
+ // biblioteca: año y orden
+ let anio='todos',viejas=false;window.eFiltro=()=>({anio,viejas});
+ window.eInfo=n=>{const an=[...new Set(S.ensenanzas.map(x=>(x.fecha||'').slice(0,4)).filter(Boolean))].sort().reverse();
+   $('#eFilBox').hidden=S.ensenanzas.length<2;
+   $('#eAnios').innerHTML=['todos',...an].map(a=>'<button type="button" data-an="'+a+'" aria-pressed="'+(a===anio)+'">'+(a==='todos'?'Todas':a)+'</button>').join('');
+   $('#eCant').textContent=n+(n===1?' enseñanza':' enseñanzas');$('#eOrden').textContent=viejas?'Más recientes primero':'Más antiguas primero'};
+ $('#eAnios').onclick=e=>{const b=e.target.closest('[data-an]');if(b){anio=b.dataset.an;renderEns()}};
+ $('#eOrden').onclick=()=>{viejas=!viejas;renderEns()};
+ // conexión
+ const conectar=()=>{if(susc||!db||!uid||!authUser||!S.yoLoaded||!$('#pend').hidden)return;susc=true;
+   refP().onSnapshot(d=>{P=d.exists?d.data():null;cargado=true;pintarPlan()},()=>{cargado=true;pintarPlan()});
+   refF().onSnapshot(d=>{F=d.exists?d.data():{lista:[]};pintarFavs()},()=>{})};
+ setInterval(()=>{conectar();pintarHoy()},1500);pintarPlan();pintarFavs();
+}
 
 }
 </script>
