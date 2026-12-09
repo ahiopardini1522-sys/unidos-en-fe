@@ -529,6 +529,25 @@ label:has(#rVers){grid-column:1/-1}
 .menu .btn:active{background:var(--tint)!important}
 @media(hover:hover){.menu .btn:hover{background:var(--tint)!important}}
 .menu .btn svg{color:var(--soft)}
+/* ===== caritas: administradores y TikTok en vivo ===== */
+.caras{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;margin-top:12px}
+.cg{display:flex;flex-direction:column;gap:5px}
+.cg>small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#5d5130}
+#v-inicio>.head.noche .cg>small{color:#f3f1e6;opacity:.85}
+.crow{display:flex;align-items:center;flex-wrap:wrap;row-gap:12px}
+.cara{all:unset;box-sizing:border-box;width:42px;height:42px;border-radius:50%;background:#4d6e28 center/cover no-repeat;color:#fff;display:grid;place-items:center;font:800 14px Manrope,sans-serif;border:2px solid #fff;box-shadow:0 0 0 2px #d8b35a;margin-left:-8px;position:relative;cursor:pointer;flex:none}
+.crow .cara:first-child{margin-left:0}
+.cara:focus-visible{outline:3px solid #2a2410;outline-offset:3px}
+.cara.vivo{width:50px;height:50px;margin-left:10px;box-shadow:0 0 0 3px #fe2c55;animation:vivoP 1.6s infinite}
+.crow .cara.vivo:first-child{margin-left:0}
+.cara.vivo::after{content:'EN VIVO';position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);background:#fe2c55;color:#fff;font:800 9px/1 Manrope,sans-serif;padding:3px 5px;border-radius:4px;white-space:nowrap;letter-spacing:.04em}
+.cara.mas{background:rgba(255,255,255,.55);color:#2a2410;border:2px dashed #2a2410;box-shadow:none;margin-left:10px;font-size:20px;width:38px;height:38px}
+#v-inicio>.head.noche .cara.mas{background:rgba(255,255,255,.15);color:#fff;border-color:#fff}
+@keyframes vivoP{0%{box-shadow:0 0 0 3px #fe2c55,0 0 0 3px rgba(254,44,85,.5)}100%{box-shadow:0 0 0 3px #fe2c55,0 0 0 12px rgba(254,44,85,0)}}
+@media(prefers-reduced-motion:reduce){.cara.vivo{animation:none}}
+.tkl li .who .av{background-size:cover;background-position:center}
+.tkl .en{color:#fe2c55;font-weight:800}
+#tkBox{scroll-margin-top:20px}
 </style>
 </head>
 <body>
@@ -565,7 +584,7 @@ label:has(#rVers){grid-column:1/-1}
 <div class="alert" id="offline" hidden>No se pudo conectar con los datos del grupo. Revisá la conexión y volvé a abrir la página.</div>
 
 <section id="v-inicio">
-  <div class="head"><div><h1 id="hello">Bienvenido</h1><p class="sub" id="today"></p></div><div class="acts"><a class="btn sm" href="#miem" onclick="setTimeout(()=>document.querySelector('.invite')?.scrollIntoView({behavior:'smooth',block:'center'}),80)">Invitar</a><button class="btn sm" type="button" id="notiBtn" hidden>Activar notificaciones</button><button class="btn sm temaBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="temaLbl">Modo oscuro</span></button><button class="btn sm" type="button" id="salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Cerrar sesión</button></div></div>
+  <div class="head"><div><h1 id="hello">Bienvenido</h1><p class="sub" id="today"></p><div class="caras" id="caras" hidden><div class="cg" id="cgVivo" hidden><small>En vivo en TikTok</small><div class="crow" id="crVivo"></div></div><div class="cg" id="cgAdm" hidden><small>Administradores</small><div class="crow" id="crAdm"></div></div></div></div><div class="acts"><a class="btn sm" href="#miem" onclick="setTimeout(()=>document.querySelector('.invite')?.scrollIntoView({behavior:'smooth',block:'center'}),80)">Invitar</a><button class="btn sm" type="button" id="notiBtn" hidden>Activar notificaciones</button><button class="btn sm temaBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="temaLbl">Modo oscuro</span></button><button class="btn sm" type="button" id="salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Cerrar sesión</button></div></div>
   <p class="meta" id="cuenta" style="margin:-12px 0 16px"></p>
   <div class="reg" id="regBanner" hidden><div><b>¡Bienvenido a Unidos en Fe!</b><div class="meta">Registrate para que el grupo te conozca y la app te muestre todo en tu hora.</div></div><a class="btn pri" href="#miem" id="regGo">Registrarme</a></div>
   <div class="g g32" style="margin-bottom:16px">
@@ -722,6 +741,8 @@ label:has(#rVers){grid-column:1/-1}
     <form class="card" id="fBienv"><h2 style="margin-bottom:4px">Mensaje de bienvenida</h2><p class="meta" style="margin:0 0 14px">Lo ve cada persona nueva al registrarse.</p><div class="fs">
       <label>Mensaje<textarea id="bTxt" placeholder="Nos alegra mucho que te sumes. Nos reunimos todos los viernes para estudiar la Palabra."></textarea></label>
       <button class="btn pri">Guardar</button></div></form>
+    <div class="card" id="tkBox"><h2 style="margin-bottom:4px">TikTok en vivo</h2><p class="meta" style="margin:0 0 12px">Cuando alguien de esta lista esté transmitiendo, tocá «Está en vivo» y su carita aparece arriba en el Inicio para todos. Se apaga sola a las 3 horas, o antes si tocás «Terminó».</p><ul class="list tkl" id="tkList"></ul>
+      <form id="fTk" style="margin-top:12px"><div class="fs"><div class="r3"><label>Nombre<input id="tkNom" required placeholder="Ej.: Hna. Rosa"></label><label>Usuario o link de TikTok<input id="tkUsr" required placeholder="@usuario"></label><label>Foto (opcional)<input type="file" id="tkFoto" accept="image/*"></label></div><button class="btn pri">Agregar a la lista</button></div></form></div>
     <div class="card"><h2 style="margin-bottom:4px">Administradores</h2><p class="meta" style="margin:0 0 12px">Pueden cambiar avisos, horarios, miembros, enseñanzas y asistencia. Tienen que entrar con esa cuenta de Google.</p><ul class="list" id="admList"></ul>
       <form id="fAdm" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><input id="admMail" type="email" required placeholder="email@gmail.com" style="flex:1 1 220px"><button class="btn pri">Agregar</button></form></div>
     <div class="card"><h2 style="margin-bottom:4px">Versículos de ánimo</h2><p class="meta" style="margin:0 0 12px">Se muestra uno distinto cada día en el Inicio. Copialos de tu Biblia en la versión que usa el grupo. Mientras no cargues ninguno, la app usa versículos de la Reina-Valera 1909.</p>
@@ -1305,6 +1326,52 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  new MutationObserver(()=>{if(!f.dataset.edit&&quitados.size)quitados.clear();pintar()}).observe(f,{attributes:true,attributeFilter:['data-edit']});
  window.limpiarQuitados=prev=>{prev.filter(a=>quitados.has(key(a))).forEach(a=>{if(a.fid){for(let i=0;i<(+a.partes||1);i++)db.doc('archivos/'+a.fid+'_'+i).delete().catch(()=>{})}else if(a.id&&typeof assets!=='undefined'&&assets)assets.delete(a.id).catch(()=>{})});quitados.clear()};
  window.filtrarQuitados=prev=>prev.filter(a=>!quitados.has(key(a)))}
+
+/* caritas arriba: administradores y TikTok en vivo */
+{const HORAS_VIVO=3;const T={lista:[]};let C={};let subs=false,ultimoGuardado='';
+ const clave=e=>String(e||'').toLowerCase().replace(/[^a-z0-9]/g,'_');
+ const usr=v=>String(v||'').trim().replace(/^https?:\/\/(www\.|m\.|vm\.)?tiktok\.com\//i,'').replace(/\/.*$/,'').replace(/^@+/,'').replace(/[?#].*$/,'');
+ const tkUrl=u=>'https://www.tiktok.com/@'+encodeURIComponent(u)+'/live';
+ const hora=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+ const enVivo=p=>(+p.vivoHasta||0)>Date.now();
+ const bg=f=>f?' style="background-image:url(&quot;'+esc(f)+'&quot;)"':'';
+ const cara=(f,nom,extra,tag,attrs)=>'<'+tag+' class="cara'+(extra||'')+'"'+bg(f)+' title="'+esc(nom)+'" aria-label="'+esc(nom)+'" '+(attrs||'')+'>'+(f?'':esc(ini(nom)))+'</'+tag+'>';
+ const datosAdmin=email=>{const c=C[clave(email)]||{};const m=c.uid&&(S.miembros||[]).find(x=>x.id===c.uid);
+   let nombre=(m&&m.nombre)||c.nombre||email.split('@')[0];let foto=(m&&m.foto)||c.foto||'';
+   if(authUser&&(authUser.email||'').toLowerCase()===email){const yo=(S.miembros||[]).find(x=>x.id===uid);foto=(yo&&yo.foto)||authUser.photoURL||foto;nombre=(yo&&yo.nombre)||authUser.displayName||nombre}
+   return{nombre,foto}};
+ const pintar=()=>{const box=$('#caras');if(!box)return;
+   const ems=[ADMIN_PRINCIPAL,...(((S.admins||{}).emails)||[])].filter(Boolean).map(x=>x.toLowerCase());const unicos=[...new Set(ems)];
+   const adm=unicos.map(datosAdmin);
+   $('#crAdm').innerHTML=adm.map(a=>cara(a.foto,a.nombre,'','button','type="button" data-cn="'+esc(a.nombre)+'"')).join('');
+   $('#cgAdm').hidden=!adm.length;
+   const vivos=(T.lista||[]).filter(enVivo);
+   $('#crVivo').innerHTML=vivos.map(p=>cara(p.foto,p.nombre+' — en vivo en TikTok',' vivo','a','href="'+tkUrl(p.usuario)+'" target="_blank" rel="noopener"')).join('')+(isAdmin&&(T.lista||[]).length?'<a class="cara mas" href="#ajus" data-tkgo title="Marcar quién está en vivo" aria-label="Marcar quién está en vivo">+</a>':'');
+   $('#cgVivo').hidden=!vivos.length&&!(isAdmin&&(T.lista||[]).length);
+   box.hidden=$('#cgAdm').hidden&&$('#cgVivo').hidden;
+   pintarLista()};
+ const pintarLista=()=>{const ul=$('#tkList');if(!ul)return;const L=T.lista||[];
+   ul.innerHTML=L.length?L.map(p=>{const v=enVivo(p);return '<li><span class="who"><span class="av"'+bg(p.foto)+'>'+(p.foto?'':esc(ini(p.nombre)))+'</span><span><b>'+esc(p.nombre)+'</b><br><span class="meta">@'+esc(p.usuario)+(v?' · <span class="en">En vivo hasta las '+hora(p.vivoHasta)+'</span>':'')+'</span></span></span><span class="acts">'+(v?'<button class="btn sm" type="button" data-tkoff="'+esc(p.id)+'">Terminó</button>':'<button class="btn sm pri" type="button" data-tkon="'+esc(p.id)+'">Está en vivo</button>')+'<button class="btn sm del" type="button" data-tkdel="'+esc(p.id)+'">Quitar</button></span></li>'}).join(''):'<li class="meta">Todavía no hay nadie en la lista. Agregá a las personas que hacen vivos en TikTok.</li>'};
+ const guardar=async lista=>{try{await db.doc('config/tiktok').set({lista});return true}catch(e){toast('No se pudo guardar');return false}};
+ const recorte=f=>new Promise((ok,no)=>{const im=new Image();const u=URL.createObjectURL(f);im.onload=()=>{URL.revokeObjectURL(u);const N=160,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');const m=Math.min(im.naturalWidth,im.naturalHeight);x.fillStyle='#fff';x.fillRect(0,0,N,N);x.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,N,N);ok(c.toDataURL('image/jpeg',.8))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
+ $('#fTk').onsubmit=async e=>{e.preventDefault();if(!db||!isAdmin){toast('Solo los administradores pueden cambiar esto');return}
+   const nombre=$('#tkNom').value.trim(),u=usr($('#tkUsr').value);if(!nombre||!u){toast('Escribí el nombre y el usuario de TikTok');return}
+   let foto='';const f=$('#tkFoto').files[0];if(f){try{foto=await recorte(f)}catch(err){toast('No se pudo leer la foto')}}
+   const p={id:Date.now().toString(36),nombre,usuario:u,foto,vivoHasta:0};
+   if(await guardar([...(T.lista||[]),p])){$('#fTk').reset();toast(nombre+' agregado a la lista')}};
+ $('#tkList').onclick=async e=>{const b=e.target.closest('[data-tkon],[data-tkoff],[data-tkdel]');if(!b)return;const L=[...(T.lista||[])];
+   if(b.dataset.tkdel){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro?';return}await guardar(L.filter(p=>p.id!==b.dataset.tkdel));return}
+   const id=b.dataset.tkon||b.dataset.tkoff;const on=!!b.dataset.tkon;
+   if(await guardar(L.map(p=>p.id===id?{...p,vivoHasta:on?Date.now()+HORAS_VIVO*3600000:0}:p))){const p=L.find(x=>x.id===id);toast(on?'¡Listo! '+(p?p.nombre:'')+' aparece en vivo arriba':'Listo, ya no aparece en vivo')}};
+ document.addEventListener('click',e=>{const a=e.target.closest('[data-tkgo]');if(a)setTimeout(()=>$('#tkBox')?.scrollIntoView({behavior:'smooth',block:'start'}),120);const c=e.target.closest('[data-cn]');if(c)toast(c.dataset.cn+' · Administrador')});
+ const recordarme=()=>{if(!db||!isAdmin||!authUser||authUser.isAnonymous||!authUser.email)return;const yo=(S.miembros||[]).find(x=>x.id===uid);
+   const v={uid,nombre:(yo&&yo.nombre)||authUser.displayName||'',foto:authUser.photoURL||''};const s=JSON.stringify(v);if(s===ultimoGuardado)return;
+   const k=clave(authUser.email);const ya=C[k];if(ya&&ya.uid===v.uid&&ya.nombre===v.nombre&&ya.foto===v.foto){ultimoGuardado=s;return}
+   ultimoGuardado=s;db.doc('config/caras').set({[k]:v},{merge:true}).catch(()=>{ultimoGuardado=''})};
+ const conectar=()=>{if(subs||!db||!authUser)return;subs=true;
+   db.doc('config/tiktok').onSnapshot(d=>{T.lista=(d.exists&&d.data().lista)||[];pintar()},()=>{});
+   db.doc('config/caras').onSnapshot(d=>{C=d.exists?d.data():{};pintar();recordarme()},()=>{})};
+ setInterval(()=>{conectar();pintar();recordarme()},2500);conectar();pintar()}
 
 }
 </script>
