@@ -566,6 +566,13 @@ label:has(#rVers){grid-column:1/-1}
 .tkl li .who .av{background-size:contain;background-position:center;background-repeat:no-repeat}
 .tkl .en{color:#fe2c55;font-weight:800}
 #tkBox{scroll-margin-top:20px}
+.tkimgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.tkimg{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tkimg b{font-size:13px;color:var(--soft);display:block;margin-bottom:6px}
+.tkimg label.btn{flex-direction:row;color:var(--ink);font-size:13px}
+.tkprev{width:64px;height:64px;flex:none;border-radius:12px;background:var(--tint) center/contain no-repeat;border:1px dashed var(--line)}
+.tkprev.redondo{border-radius:50%;background-color:#000}
+.tkprev.con{border-style:solid}
 </style>
 </head>
 <body>
@@ -760,7 +767,7 @@ label:has(#rVers){grid-column:1/-1}
       <label>Mensaje<textarea id="bTxt" placeholder="Nos alegra mucho que te sumes. Nos reunimos todos los viernes para estudiar la Palabra."></textarea></label>
       <button class="btn pri">Guardar</button></div></form>
     <div class="card" id="tkBox"><h2 style="margin-bottom:4px">TikTok en vivo</h2><p class="meta" style="margin:0 0 12px">Cuando alguien de esta lista esté transmitiendo, tocá «Está en vivo» y la parte de arriba del Inicio se convierte en un cartel con su foto, el logo del canal, su nombre y el mensaje. Se apaga sola a las 3 horas, o antes si tocás «Terminó».</p><ul class="list tkl" id="tkList"></ul>
-      <form id="fTk" style="margin-top:12px"><div class="fs"><div class="r3"><label>Nombre<input id="tkNom" required placeholder="Ej.: Hna. Rosa"></label><label>Usuario o link de TikTok<input id="tkUsr" required placeholder="@usuario"></label></div><label>Mensaje para el cartel<input id="tkMsg" placeholder="¡Estamos en vivo alabando al Señor y compartiendo la Palabra! Sumate."></label><div class="r3"><label>Foto de la persona<input type="file" id="tkFoto" accept="image/*"></label><label>Logo del canal (opcional)<input type="file" id="tkLogo" accept="image/*"></label></div><label>Imagen de portada del canal (opcional, se ve de fondo en el cartel)<input type="file" id="tkPort" accept="image/*"></label><div class="acts"><button class="btn pri" id="tkBtn">Agregar a la lista</button><button class="btn" type="button" id="tkCan" hidden>Cancelar</button></div></div></form></div>
+      <form id="fTk" style="margin-top:12px"><div class="fs"><div class="r3"><label>Nombre<input id="tkNom" required placeholder="Ej.: Hna. Rosa"></label><label>Usuario o link de TikTok<input id="tkUsr" required placeholder="@usuario"></label></div><label>Mensaje para el cartel<input id="tkMsg" placeholder="¡Estamos en vivo alabando al Señor y compartiendo la Palabra! Sumate."></label><div class="tkimgs"><div class="tkimg" data-k="foto"><span class="tkprev redondo"></span><div><b>Foto de la persona</b><div class="acts"><label class="btn sm"><span class="tkcam">Elegir foto</span><input type="file" id="tkFoto" accept="image/*" hidden></label><button class="btn sm del" type="button" data-tkq="foto" hidden>Quitar</button></div></div></div><div class="tkimg" data-k="logo"><span class="tkprev"></span><div><b>Logo del canal (opcional)</b><div class="acts"><label class="btn sm"><span class="tkcam">Elegir logo</span><input type="file" id="tkLogo" accept="image/*" hidden></label><button class="btn sm del" type="button" data-tkq="logo" hidden>Quitar</button></div></div></div></div><div class="acts"><button class="btn pri" id="tkBtn">Agregar a la lista</button><button class="btn" type="button" id="tkCan" hidden>Cancelar</button></div></div></form></div>
     <div class="card"><h2 style="margin-bottom:4px">Administradores</h2><p class="meta" style="margin:0 0 12px">Pueden cambiar avisos, horarios, miembros, enseñanzas y asistencia. Tienen que entrar con esa cuenta de Google.</p><ul class="list" id="admList"></ul>
       <form id="fAdm" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><input id="admMail" type="email" required placeholder="email@gmail.com" style="flex:1 1 220px"><button class="btn pri">Agregar</button></form></div>
     <div class="card"><h2 style="margin-bottom:4px">Versículos de ánimo</h2><p class="meta" style="margin:0 0 12px">Se muestra uno distinto cada día en el Inicio. Copialos de tu Biblia en la versión que usa el grupo. Mientras no cargues ninguno, la app usa versículos de la Reina-Valera 1909.</p>
@@ -1359,7 +1366,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  let ultimo='';
  const pintar=()=>{const head=$('#v-inicio>.head'),ban=$('#vivoBan');if(!head||!ban)return;
    (T.lista||[]).forEach(pedirImg);
-   const vivos=(T.lista||[]).filter(enVivo).sort((a,b)=>(b.desde||0)-(a.desde||0)).map(p=>({...p,foto:im(p,'foto'),logo:im(p,'logo'),portada:im(p,'portada')}));
+   const vivos=(T.lista||[]).filter(enVivo).sort((a,b)=>(b.desde||0)-(a.desde||0)).map(p=>({...p,foto:im(p,'foto'),logo:im(p,'logo'),portada:''}));
    const clave=JSON.stringify(vivos);
    if(clave!==ultimo){ultimo=clave;
      if(vivos.length){const p=vivos[0],u=tkUrl(p.usuario);
@@ -1377,23 +1384,23 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
    if(ul.dataset.h!==h){ul.dataset.h=h;ul.innerHTML=h}};
  const guardar=async lista=>{try{await db.doc('config/tiktok').set({lista});return true}catch(e){toast('No se pudo guardar');return false}};
  const recorte=(f,N)=>new Promise((ok,no)=>{const im=new Image();const u=URL.createObjectURL(f);im.onload=()=>{URL.revokeObjectURL(u);const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');const r=Math.min(N/im.naturalWidth,N/im.naturalHeight);const w=im.naturalWidth*r,h=im.naturalHeight*r;x.fillStyle='#000';x.fillRect(0,0,N,N);x.drawImage(im,(N-w)/2,(N-h)/2,w,h);ok(c.toDataURL('image/jpeg',.9))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
- const portada=f=>new Promise((ok,no)=>{const im=new Image();const u=URL.createObjectURL(f);im.onload=()=>{URL.revokeObjectURL(u);const W=1520,H=640,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const r=Math.min(W/im.naturalWidth,H/im.naturalHeight);const w=im.naturalWidth*r,h=im.naturalHeight*r;x.fillStyle='#000';x.fillRect(0,0,W,H);x.drawImage(im,(W-w)/2,(H-h)/2,w,h);ok(c.toDataURL('image/jpeg',.85))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
- const fm=$('#fTk');
- const limpiar=()=>{fm.reset();delete fm.dataset.edit;$('#tkBtn').textContent='Agregar a la lista';$('#tkCan').hidden=true};
+ const fm=$('#fTk');const ED={foto:'',logo:''};
+ const pintarEd=()=>fm.querySelectorAll('.tkimg').forEach(b=>{const k=b.dataset.k,v=ED[k];const pv=b.querySelector('.tkprev');pv.style.backgroundImage=v?'url("'+v+'")':'';pv.classList.toggle('con',!!v);b.querySelector('[data-tkq]').hidden=!v;b.querySelector('.tkcam').textContent=v?'Cambiar':(k==='foto'?'Elegir foto':'Elegir logo')});
+ [['#tkFoto','foto',480],['#tkLogo','logo',200]].forEach(([sel,k,N])=>{$(sel).onchange=async()=>{const f=$(sel).files[0];$(sel).value='';if(!f)return;try{ED[k]=await recorte(f,N);pintarEd()}catch(e){toast('No se pudo leer la imagen')}}});
+ fm.addEventListener('click',e=>{const q=e.target.closest('[data-tkq]');if(!q)return;ED[q.dataset.tkq]='';pintarEd()});
+ const limpiar=()=>{fm.reset();ED.foto='';ED.logo='';pintarEd();delete fm.dataset.edit;$('#tkBtn').textContent='Agregar a la lista';$('#tkCan').hidden=true};
  $('#tkCan').onclick=limpiar;
  fm.onsubmit=async e=>{e.preventDefault();if(!db||!isAdmin){toast('Solo los administradores pueden cambiar esto');return}
    const nombre=$('#tkNom').value.trim(),u=usr($('#tkUsr').value),mensaje=$('#tkMsg').value.trim();if(!nombre||!u){toast('Escribí el nombre y el usuario de TikTok');return}
    const prev=fm.dataset.edit&&(T.lista||[]).find(p=>p.id===fm.dataset.edit);
-   let foto=prev?im(prev,'foto'):'',logo=prev?im(prev,'logo'):'',port=prev?im(prev,'portada'):'';
-   const f=$('#tkFoto').files[0],l=$('#tkLogo').files[0],pp=$('#tkPort').files[0];
-   try{if(f)foto=await recorte(f,480);if(l)logo=await recorte(l,200);if(pp)port=await portada(pp)}catch(err){toast('No se pudo leer una de las imágenes')}
+   const foto=ED.foto,logo=ED.logo;
    const base={...(prev||{id:Date.now().toString(36),vivoHasta:0})};delete base.foto;delete base.logo;delete base.portada;
    const p={...base,nombre,usuario:u,mensaje,img:true};
-   try{await db.doc('config/tkimg_'+p.id).set({foto,logo,portada:port});IMG[p.id]={foto,logo,portada:port}}catch(err){toast(/exceed|size|bytes/i.test(String(err&&err.message))?'Las imágenes son muy pesadas, probá con otras':'No se pudieron guardar las imágenes');return}
+   try{await db.doc('config/tkimg_'+p.id).set({foto,logo});IMG[p.id]={foto,logo}}catch(err){toast(/exceed|size|bytes/i.test(String(err&&err.message))?'Las imágenes son muy pesadas, probá con otras':'No se pudieron guardar las imágenes');return}
    const L=prev?(T.lista||[]).map(x=>x.id===prev.id?p:x):[...(T.lista||[]),p];
    if(await guardar(L)){toast(prev?'Cambios guardados':nombre+' agregado a la lista');limpiar()}};
  $('#tkList').onclick=async e=>{const b=e.target.closest('[data-tkon],[data-tkoff],[data-tkdel],[data-tked]');if(!b)return;const L=[...(T.lista||[])];
-   if(b.dataset.tked){const p=L.find(x=>x.id===b.dataset.tked);if(!p)return;fm.dataset.edit=p.id;$('#tkNom').value=p.nombre||'';$('#tkUsr').value='@'+(p.usuario||'');$('#tkMsg').value=p.mensaje||'';$('#tkBtn').textContent='Guardar cambios';$('#tkCan').hidden=false;fm.scrollIntoView({behavior:'smooth',block:'center'});return}
+   if(b.dataset.tked){const p=L.find(x=>x.id===b.dataset.tked);if(!p)return;fm.dataset.edit=p.id;$('#tkNom').value=p.nombre||'';$('#tkUsr').value='@'+(p.usuario||'');$('#tkMsg').value=p.mensaje||'';ED.foto=im(p,'foto');ED.logo=im(p,'logo');pintarEd();$('#tkBtn').textContent='Guardar cambios';$('#tkCan').hidden=false;fm.scrollIntoView({behavior:'smooth',block:'center'});return}
    if(b.dataset.tkdel){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro?';return}const did=b.dataset.tkdel;if(await guardar(L.filter(p=>p.id!==did)))db.doc('config/tkimg_'+did).delete().catch(()=>{});return}
    const id=b.dataset.tkon||b.dataset.tkoff;const on=!!b.dataset.tkon;
    if(await guardar(L.map(p=>p.id===id?{...p,vivoHasta:on?Date.now()+HORAS_VIVO*3600000:0,desde:on?Date.now():0}:p))){const p=L.find(x=>x.id===id);toast(on?'¡Listo! '+(p?p.nombre:'')+' aparece en vivo en el Inicio':'Listo, ya no aparece en vivo')}};
