@@ -424,7 +424,7 @@ h2{font-size:16.5px;letter-spacing:-.01em}
 .hico[data-k="Versículo para memorizar"]{background-color:#f8ecc9;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23a87b14%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 4h11a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z%22/%3E%3Cpath d=%22M8 4v12%22/%3E%3C/svg%3E")}
 .hico[data-k="Avisos del grupo"]{background-color:#fbe3dc;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23c8432a%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 11v2a1 1 0 0 0 1 1h3l6 5V5L7 10H4a1 1 0 0 0-1 1zM17 8a5 5 0 0 1 0 8%22/%3E%3C/svg%3E")}
 .hico[data-k="Relojes del grupo"]{background-color:#e6efd6;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%233d5a1f%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22M12 7v5l3 2%22/%3E%3C/svg%3E")}
-.hico[data-k="Próximos eventos"]{background-color:#efe3f6;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%237a4f9a%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%224%22 width=%2218%22 height=%2217%22 rx=%222%22/%3E%3Cpath d=%22M3 9h18M8 2v4M16 2v4%22/%3E%3C/svg%3E")}
+.hico[data-k="Próximos eventos"],.hico[data-k="Agenda del mes"]{background-color:#efe3f6;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%237a4f9a%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%224%22 width=%2218%22 height=%2217%22 rx=%222%22/%3E%3Cpath d=%22M3 9h18M8 2v4M16 2v4%22/%3E%3C/svg%3E")}
 .hico[data-k="Encuesta del grupo"]{background-color:#d9f0ea;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%231f7a6b%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 6h10M4 12h16M4 18h7%22/%3E%3C/svg%3E")}
 .hico[data-k="Testimonios: Dios respondió"]{background-color:#f8ecc9;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23a87b14%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z%22/%3E%3C/svg%3E")}
 
@@ -566,6 +566,9 @@ label:has(#rVers){grid-column:1/-1}
 .tkl li .who .av{background-size:contain;background-position:center;background-repeat:no-repeat}
 .tkl .en{color:#fe2c55;font-weight:800}
 #tkBox{scroll-margin-top:20px}
+.ag-dia{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);padding:12px 0 2px;border:0!important}
+.ag-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:17px;background:var(--tint)}
+.ag-row{display:flex;gap:12px;align-items:center}
 .vbt{display:inline-flex;gap:8px;flex-wrap:wrap}
 #vFav[aria-pressed=true]{background:#d8b35a!important;color:#2a2410!important;border-color:#d8b35a!important}
 .plbar{height:10px;border-radius:99px;background:var(--tint);overflow:hidden;margin:8px 0 4px}.plbar i{display:block;height:100%;background:var(--olive);border-radius:99px;transition:width .4s}
@@ -691,7 +694,7 @@ label:has(#rVers){grid-column:1/-1}
     </div>
   </div>
   <div class="g g2" style="margin-top:16px">
-    <div class="card"><div class="card-h"><h2>Próximos eventos</h2><a class="meta adm" href="#ajus">Agregar</a></div><ul class="list" id="evList"></ul></div>
+    <div class="card"><div class="card-h"><h2>Agenda del mes</h2><a class="meta adm" href="#ajus">Agregar evento</a></div><p class="meta" style="margin:-6px 0 8px">Reuniones, eventos y cumpleaños de los próximos 30 días, en tu hora.</p><ul class="list" id="evList"></ul></div>
     <div class="card"><div class="card-h"><h2>Encuesta del grupo</h2><a class="meta adm" href="#ajus">Nueva</a></div><div id="poll"></div></div>
   </div>
   <div class="card" style="margin-top:16px"><div class="card-h"><h2>Testimonios: Dios respondió</h2><a class="meta" href="#ora">Ver oración</a></div><div class="testis" id="testis"></div></div>
@@ -1099,7 +1102,7 @@ function evT(e){const[hh,mm]=(e.hora||'00:00').split(':').map(Number);const[y,mo
 function renderEv(){const hoy=ymd(new Date());const fut=[...S.eventos].filter(e=>e.fecha>=hoy).sort((a,b)=>a.fecha.localeCompare(b.fecha));
   const row=(e,adm)=>{const d=parseYmd(e.fecha);const t=evT(e);const st=fUTC(new Date(t)),en=fUTC(new Date(t+2*3600e3));const g='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:e.titulo,dates:e.hora?st+'/'+en:e.fecha.replace(/-/g,'')+'/'+ymd(new Date(d.getTime()+864e5)).replace(/-/g,''),details:e.desc||''}).toString();
     return '<li><div class="ev"><div class="evd"><b>'+d.getDate()+'</b><span>'+MES3[d.getMonth()]+'</span></div><div><b>'+esc(e.titulo)+'</b><div class="meta">'+esc(e.tipo||'')+(e.hora?' · '+horaEn(t,miPais)+' h (tu hora)':'')+'</div>'+(e.desc?'<div class="meta">'+esc(e.desc)+'</div>':'')+'</div></div>'+(adm?'<div class="acts"><button class="btn sm" type="button" data-evedit="'+esc(e.id)+'">Editar</button><button class="btn sm del" type="button" data-evdel="'+esc(e.id)+'">Quitar</button></div>':'<a class="btn sm" href="'+esc(g)+'" target="_blank" rel="noopener">Agendar</a>')+'</li>'};
-  $('#evList').innerHTML=fut.length?fut.slice(0,5).map(e=>row(e,false)).join(''):'<li class="meta">No hay eventos especiales por ahora: ayunos, vigilias, salidas…</li>';
+  {const h=window.agenda?agenda(fut,row):(fut.length?fut.slice(0,5).map(e=>row(e,false)).join(''):'<li class="meta">No hay eventos especiales por ahora: ayunos, vigilias, salidas…</li>');if($('#evList').dataset.h!==h){$('#evList').dataset.h=h;$('#evList').innerHTML=h}}
   $('#evAdm').innerHTML=fut.length?fut.map(e=>row(e,true)).join(''):'<li class="meta">Sin eventos próximos.</li>'}
 $('#fEv').onsubmit=async e=>{e.preventDefault();if(!db)return;try{await db.collection('eventos').add({tipo:$('#evTipo').value,titulo:$('#evTit').value.trim(),fecha:$('#evFecha').value,hora:$('#evHora').value,pais:miPais,desc:$('#evDesc').value.trim(),creado:Date.now()});e.target.reset();toast('Evento agregado')}catch(err){toast('No se pudo guardar')}};
 $('#evAdm').onclick=async e=>{const d=e.target.closest('[data-evdel]');if(!d||!db)return;if(d.dataset.ok!=='1'){d.dataset.ok='1';d.textContent='¿Seguro?';return}try{await db.doc('eventos/'+d.dataset.evdel).delete()}catch(err){toast('No se pudo borrar')}};
@@ -1582,6 +1585,22 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
    refF().onSnapshot(d=>{F=d.exists?d.data():{lista:[]};pintarFavs()},()=>{})};
  setInterval(()=>{conectar();pintarHoy()},1500);pintarPlan();pintarFavs();
 }
+
+/* agenda del mes: reuniones + eventos + cumpleaños */
+window.agenda=(fut,row)=>{const now=Date.now(),lim=now+30*864e5,tzv=PA(miPais)[2],L=[];
+  (S.cfg.horarios||[]).forEach(x=>{const tz=PA(x.pais||'AR')[2];const o=parts(now,tz);const[hh,mm]=(x.hora||'00:00').split(':').map(Number);const add=(x.dia-WD[o.weekday]+7)%7;
+    for(let k=0;k<6;k++){const t=zoned(+o.year,+o.month-1,+o.day+add+7*k,hh,mm,tz);if(t+2*3600e3<now||t>lim)continue;L.push({t,k:'reu',html:'<div class="ag-row"><span class="ag-ic" aria-hidden="true">📖</span><div><b>'+esc(x.titulo||'Reunión del grupo')+'</b><div class="meta">'+horaEn(t,miPais)+' h · Google Meet</div></div></div>'})}});
+  fut.forEach(e=>{const t=evT(e);if(t>lim)return;L.push({t,k:'ev',html:row(e,false).replace(/^<li>|<\/li>$/g,'')})});
+  const hoy=new Date();hoy.setHours(0,0,0,0);
+  (S.miembros||[]).forEach(m=>{const r=/^(\d{1,2})\/(\d{1,2})$/.exec(m.cumple||'');if(!r)return;let d=new Date(hoy.getFullYear(),+r[2]-1,+r[1]);if(d<hoy)d.setFullYear(d.getFullYear()+1);if(d.getTime()>lim)return;
+    L.push({t:d.getTime()+1,k:'cum',html:'<div class="ag-row"><span class="ag-ic" aria-hidden="true">🎂</span><div><b>Cumpleaños de '+esc(m.nombre)+'</b><div class="meta">¡Saludalo ese día!</div></div></div>'})});
+  if(!L.length)return '<li class="meta">No hay nada agendado para los próximos 30 días.</li>';
+  L.sort((a,b)=>a.t-b.t);let ult='',out='',n=0;
+  for(const it of L){if(n>=12)break;n++;const dk=fmtEn(it.t,tzv,{year:'numeric',month:'2-digit',day:'2-digit'});
+    if(dk!==ult){ult=dk;const lbl=fmtEn(it.t,tzv,{weekday:'long',day:'numeric',month:'long'});out+='<li class="ag-dia">'+esc(lbl)+'</li>'}
+    out+='<li>'+it.html+'</li>'}
+  return out+(L.length>12?'<li class="meta">Y '+(L.length-12)+' más…</li>':'')};
+setInterval(()=>{if(!$('#v-inicio').hidden)renderEv()},5000);
 
 }
 </script>
