@@ -66,7 +66,7 @@ exports.avisoEnVivo = onDocumentUpdated('config/grupo', async (ev) => {
   if (!ahora) return;
   if (antes && a.envivo.desde === b.envivo.desde) return;
   const nombre = b.nombre || 'Unidos en Fe';
-  const meet = /^https:\/\//.test(b.meet || '') ? b.meet : APP;
+  const meet = /^https:\/\//.test(b.meet || '') ? APP + '#meet' : APP;
   await enviar('🔴 ¡Estamos en vivo!', `${nombre} ya empezó en Google Meet. Tocá para entrar.`, meet, 'envivo');
 });
 

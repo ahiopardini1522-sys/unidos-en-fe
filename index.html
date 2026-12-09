@@ -566,6 +566,9 @@ label:has(#rVers){grid-column:1/-1}
 .tkl li .who .av{background-size:contain;background-position:center;background-repeat:no-repeat}
 .tkl .en{color:#fe2c55;font-weight:800}
 #tkBox{scroll-margin-top:20px}
+.meetgo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:45;display:flex;gap:12px;align-items:center;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 20px 40px -14px rgba(0,0,0,.4);width:min(420px,calc(100vw - 32px))}
+.meetgo b{flex:1}
+@media(min-width:821px){.meetgo{bottom:24px}}
 /* ===== Etapa C: sistema de diseño ===== */
 :root{--fs-xs:12px;--fs-sm:13px;--fs-md:14px;--fs-base:15px;--fs-h2:16px;--r-ctl:12px;--r-card:16px}
 input:not([type=checkbox]):not([type=radio]),select,textarea{font-weight:500!important;border-radius:var(--r-ctl)!important}

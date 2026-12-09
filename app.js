@@ -2,6 +2,8 @@
 // Se carga desde index.html, después de Firebase y de firebase-config.js.
 {
 const $=s=>document.querySelector(s);
+window.esIntent=u=>/Android/i.test(navigator.userAgent)&&/^https:\/\/meet\.google\.com\//i.test(u||'');
+window.meetLink=u=>{if(!esIntent(u))return u;try{const x=new URL(u);return 'intent://meet.google.com'+x.pathname+x.search+'#Intent;scheme=https;package=com.google.android.apps.tachyon;S.browser_fallback_url='+encodeURIComponent(u)+';end'}catch(e){return u}};
 const ICO={libro:'<path d="M2 5h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>',torta:'<path d="M4 21h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/><path d="M4 16.5c2.7 1.6 5.3 1.6 8 0s5.3-1.6 8 0M12 12V8.5"/><path d="M12 4c1 1 1 2.2 0 3-1-.8-1-2 0-3z"/>',candado:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',estrella:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',corazon:'<path d="M12 21s-7-4.4-7-10.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 16.6 12 21 12 21z"/>'};
 const ico=(k,c)=>'<svg class="ico'+(c?' '+c:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO[k]+'</svg>';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -82,7 +84,7 @@ function renderNext(){const nombre=S.cfg.nombre||'Unidos en Fe';$('#bName').text
   if(ms<=0)$('#count').innerHTML='<div class="now">La reunión está en curso</div>';
   else{const dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mi=Math.floor(ms%36e5/6e4);$('#count').innerHTML='<div class="count">'+[[dd,'días'],[hh,'horas'],[mi,'minutos']].map(([n,l])=>'<div><b>'+n+'</b><span>'+l+'</span></div>').join('')+'</div>'}
   const meet=/^https:\/\//.test(S.cfg.meet||'')?S.cfg.meet:'';
-  $('#meetBtn').href=meet||(isAdmin?'#ajus':'#');$('#meetBtn').target=meet?'_blank':'_self';$('#meetBtn span').textContent=meet?'Entrar al Meet':(isAdmin?'Cargar link del Meet':'Link del Meet pendiente');
+  $('#meetBtn').href=meet?meetLink(meet):(isAdmin?'#ajus':'#');$('#meetBtn').target=meet&&!esIntent(meet)?'_blank':'_self';$('#meetBtn span').textContent=meet?'Entrar al Meet':(isAdmin?'Cargar link del Meet':'Link del Meet pendiente');
   renderLive(meet);
   const R=S.cfg.roles||{};const rl=[['Apertura',R.apertura],['Alabanza',R.alabanza],['Cierre',R.cierre]].filter(x=>x[1]);
   $('#roles').innerHTML=rl.length?'<div class="chips" style="margin-bottom:14px">'+rl.map(([k,v])=>'<span class="pill">'+k+': '+esc(v)+'</span>').join('')+'</div>':'';
@@ -108,13 +110,13 @@ $('#memo').onclick=e=>{const b=e.target.closest('[data-n]');if(b){memoNivel=+b.d
 let wasLive=null;
 const enVivo=()=>{const L=S.cfg.envivo;return !!(L&&L.activo&&Date.now()-(+L.desde||0)<3*3600e3)};
 function renderLive(meet){const on=enVivo();const nombre=S.cfg.nombre||'Unidos en Fe';$('#live').hidden=!on;
-  $('#liveGo').href=meet||'#';$('#liveSub').textContent=on?'Empezó a las '+horaEn(+S.cfg.envivo.desde,miPais)+' h (tu hora)'+(meet?'':'. El link del Meet todavía no está cargado'):'';
+  $('#liveGo').href=meet?meetLink(meet):'#';if(meet&&esIntent(meet))$('#liveGo').target='_self';$('#liveSub').textContent=on?'Empezó a las '+horaEn(+S.cfg.envivo.desde,miPais)+' h (tu hora)'+(meet?'':'. El link del Meet todavía no está cargado'):'';
   $('#liveWa').href=wa('🔴 *¡Estamos en vivo!* '+nombre+' ya empezó en Google Meet.'+(meet?'\nEntrá acá: '+meet:''));
   $('#liveBtn').textContent=on?'Terminar en vivo':'Estamos en vivo';$('#liveBtn').classList.toggle('on',on);
   document.title=(on?'🔴 En vivo · ':'')+'Ministerio '+nombre;
   if(on&&wasLive===false){try{const a=new AudioContext();[0,.25].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.15,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.2);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.2)})}catch(e){}
     if(location.hash.slice(1)!=='inicio')toast('¡Estamos en vivo en Google Meet!');
-    try{if('Notification' in window&&Notification.permission==='granted'){navigator.serviceWorker?.ready.then(r=>r.showNotification('¡Estamos en vivo!',{body:nombre+' ya empezó en Google Meet. Tocá para entrar.',icon:'icon-192.png',badge:'icon-192.png',tag:'envivo',data:{url:meet||location.href}})).catch(()=>new Notification('¡Estamos en vivo!',{body:nombre+' ya empezó en Google Meet.'}))}}catch(e){}}
+    try{if('Notification' in window&&Notification.permission==='granted'){navigator.serviceWorker?.ready.then(r=>r.showNotification('¡Estamos en vivo!',{body:nombre+' ya empezó en Google Meet. Tocá para entrar.',icon:'icon-192.png',badge:'icon-192.png',tag:'envivo',data:{url:meet?location.origin+location.pathname+'#meet':location.href}})).catch(()=>new Notification('¡Estamos en vivo!',{body:nombre+' ya empezó en Google Meet.'}))}}catch(e){}}
   if(wasLive!==null||S.cfgLoaded)wasLive=on}
 $('#liveBtn').onclick=async()=>{const on=enVivo();if(!on&&!/^https:\/\//.test(S.cfg.meet||'')){toast('Primero cargá el link del Meet en Ajustes');return}
   if(await saveCfg({envivo:{activo:!on,desde:Date.now()}})){renderNext();toast(on?'Transmisión terminada':'¡Avisamos a todos que están en vivo!')}};
@@ -790,5 +792,13 @@ setInterval(()=>{if(!$('#v-inicio').hidden)renderEv()},5000);
   b.onclick=()=>{location.hash='ajus';window.scrollTo({top:0})};
   const h=m.querySelector('.mhead');h?h.after(b):m.prepend(b);return true};
  if(!pone()){const iv=setInterval(()=>{if(pone())clearInterval(iv)},500)}}
+
+/* abrir Google Meet en su aplicación (Android) en vez del navegador */
+{let hecho=false;const ir=()=>{if(hecho||location.hash!=='#meet')return;const m=/^https:\/\//.test(S.cfg.meet||'')?S.cfg.meet:'';if(!S.cfgLoaded)return;hecho=true;history.replaceState(null,'','#inicio');show('inicio');
+   if(!m){toast('El link del Meet todavía no está cargado');return}
+   const bar=document.createElement('div');bar.className='meetgo';bar.innerHTML='<b>¡Estamos en vivo!</b><a class="btn pri" href="'+esc(meetLink(m))+'"'+(esIntent(m)?'':' target="_blank" rel="noopener"')+'>Entrar al Meet</a><button class="btn sm" type="button" aria-label="Cerrar">✕</button>';
+   bar.querySelector('button').onclick=()=>bar.remove();bar.querySelector('a').addEventListener('click',()=>setTimeout(()=>bar.remove(),400));document.body.appendChild(bar);
+   try{location.href=meetLink(m)}catch(e){}};
+ setInterval(ir,400);addEventListener('hashchange',()=>{hecho=false;ir()})}
 
 }
