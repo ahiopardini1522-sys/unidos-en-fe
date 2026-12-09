@@ -73,6 +73,17 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Peticiones privadas: solo las ven los administradores y quien la escribió
+    match /peticiones_priv/{id} {
+      allow read: if isAdmin() || (puedeVer() && resource.data.autor == request.auth.uid);
+      allow create: if puedeVer() && nuevos().autor == request.auth.uid && nuevos().privada == true &&
+        texto(nuevos().pedido, 3000) && texto(nuevos().persona, 120);
+      allow update: if isAdmin() || (puedeVer() && resource.data.autor == request.auth.uid &&
+        !cambia().hasAny(['autor','privada']) &&
+        texto(nuevos().pedido, 3000) && texto(nuevos().persona, 120) && texto(nuevos().get('testimonio',''), 3000));
+      allow delete: if isAdmin();
+    }
+
     // Dispositivos que reciben avisos: cada uno registra y borra el suyo; nadie los lee desde la app
     match /tokens/{t} {
       allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid;

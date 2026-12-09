@@ -566,6 +566,8 @@ label:has(#rVers){grid-column:1/-1}
 .tkl li .who .av{background-size:contain;background-position:center;background-repeat:no-repeat}
 .tkl .en{color:#fe2c55;font-weight:800}
 #tkBox{scroll-margin-top:20px}
+.vis{display:grid;gap:6px}.vis>b{font-size:13px;color:var(--soft)}.vis .seg{flex-wrap:wrap;justify-self:start}.vis p{margin:0}
+.pill.priv{background:#efe3f5;color:#6b3a87;margin-left:6px}
 #pend{z-index:29;overflow-y:auto}
 .pf{display:grid;gap:10px;width:100%;text-align:left}
 .pf label{color:#eef2e6;font-size:13px;font-weight:700;display:grid;gap:5px}
@@ -698,6 +700,7 @@ label:has(#rVers){grid-column:1/-1}
     <form class="card" id="fPet"><h2 style="margin-bottom:14px">Nueva petición</h2><div class="fs">
       <label>¿Quién pide oración?<input id="pPer" list="dlMiem" required></label>
       <label>Pedido<textarea id="pTxt" required placeholder="Por la salud de su mamá…"></textarea></label>
+      <div class="vis" id="pVisBox"><b>¿Quién puede verla?</b><div class="seg" id="pVis" role="radiogroup"><button type="button" role="radio" data-v="grupo" aria-pressed="true" aria-checked="true">Todo el grupo</button><button type="button" role="radio" data-v="priv" aria-pressed="false" aria-checked="false">🔒 Solo administradores</button></div><p class="meta" id="pVisAy">La ven todos los hermanos del grupo.</p></div>
       <button class="btn pri">Agregar petición</button></div></form>
   </div>
 </section>
@@ -945,7 +948,7 @@ function renderInicio(){const act=S.miembros.filter(m=>m.activo!==false);const r
   cumplesSemana().forEach(c=>items.push('<li><div class="who"><span class="av">'+esc(ini(c.m.nombre))+'</span><div><b>'+esc(c.m.nombre)+'</b><div class="meta">Cumple años '+(c.dif===0?'hoy':c.dif===1?'mañana':'el '+DIAS[c.d.getDay()].toLowerCase()+' '+c.d.getDate())+'</div></div></div>'+(c.m.tel?'<a class="btn sm" target="_blank" rel="noopener" href="'+esc(wa('¡Feliz cumpleaños, '+c.m.nombre+'! Que el Señor te bendiga y te guarde. Un abrazo de todo Unidos en Fe.',c.m.tel))+'">Saludar</a>':'')+'</li>'));
   act.filter(m=>m.creado&&Date.now()-m.creado<7*864e5).forEach(m=>items.push('<li><div class="who"><span class="av">'+esc(ini(m.nombre))+'</span><div><b>'+esc(m.nombre)+'</b><div class="meta">Se sumó al grupo'+(m.pais?' desde '+esc(PA(m.pais)[1]):'')+'</div></div></div>'+(m.tel&&isAdmin?'<a class="btn sm" target="_blank" rel="noopener" href="'+esc(wa('¡Hola '+m.nombre+'! Bienvenido a '+(S.cfg.nombre||'Unidos en Fe')+'. Nos alegra mucho que te sumes. Cualquier cosa que necesites o algo por lo que quieras que oremos, escribime.',m.tel))+'">Dar la bienvenida</a>':'')+'</li>'));
   act.map(m=>({m,s:statsDe(m)})).filter(x=>x.s.falta>=2).sort((a,b)=>b.s.falta-a.s.falta).slice(0,5).forEach(({m,s})=>items.push('<li><div class="who"><span class="av">'+esc(ini(m.nombre))+'</span><div><b>'+esc(m.nombre)+'</b><div class="meta">Faltó a las últimas '+s.falta+' reuniones</div></div></div>'+(m.tel?'<a class="btn sm" target="_blank" rel="noopener" href="'+esc(wa('¡Hola '+m.nombre+'! Te extrañamos en Unidos en Fe. ¿Cómo estás? ¿Hay algo por lo que podamos orar por vos?',m.tel))+'">Escribirle</a>':'')+'</li>'));
-  const resp=S.peticiones.filter(p=>p.estado==='respondida').sort((a,b)=>(b.fechaResp||'').localeCompare(a.fechaResp||'')).slice(0,6);
+  const resp=S.peticiones.filter(p=>p.estado==='respondida'&&!p.privada).sort((a,b)=>(b.fechaResp||'').localeCompare(a.fechaResp||'')).slice(0,6);
   $('#testis').innerHTML=resp.length?resp.map(p=>'<div class="testi"><b>'+esc(p.persona)+(p.fechaResp?' · '+esc(fmtCorto(p.fechaResp)):'')+'</b><p>'+esc(p.pedido)+'</p>'+(p.testimonio?'<p style="margin-top:6px;font-style:italic">'+esc(p.testimonio)+'</p>':'')+'</div>').join(''):'<div class="empty" style="grid-column:1/-1">Cuando marquen una oración como respondida, el testimonio va a aparecer acá.</div>';
   $('#aviso').innerHTML=items.join('')||'<li class="meta">Sin novedades: nadie cumple años esta semana y nadie falta hace varias reuniones.</li>';
 }
@@ -978,20 +981,20 @@ $('#rCsv').onclick=async()=>{const rs=Object.values(S.reuniones).sort((a,b)=>a.f
 /* oración */
 function renderOra(){const l=S.peticiones.filter(p=>(p.estado||'orando')===S.filtro).sort((a,b)=>(b.creado||0)-(a.creado||0));
   const pend=S.peticiones.filter(p=>p.estado!=='respondida');$('#cO').textContent='('+pend.length+')';$('#cR').textContent='('+(S.peticiones.length-pend.length)+')';
-  $('#pList').innerHTML=l.length?l.map(p=>'<div class="item"><div class="card-h" style="margin:0"><div class="who"><span class="av">'+esc(ini(p.persona))+'</span><div><b>'+esc(p.persona)+'</b><div class="meta">'+esc(p.fecha?fmtLargo(p.fecha):'')+'</div></div></div>'+(p.estado==='respondida'?'<span class="pill">Respondida'+(p.fechaResp?' el '+esc(fmtCorto(p.fechaResp)):'')+'</span>':'')+'</div><p>'+esc(p.pedido)+'</p>'+(p.testimonio?'<div class="testi"><b>Testimonio</b><p>'+esc(p.testimonio)+'</p></div>':'')+(abierto===p.id?'<div class="fs" style="margin:0 0 10px"><textarea id="tTxt" placeholder="¿Cómo respondió el Señor? (opcional)"></textarea><div class="acts"><button class="btn sm pri" data-resp="'+esc(p.id)+'">Guardar como respondida</button><button class="btn sm" data-cancel="1">Cancelar</button></div></div>':'')+'<div class="acts">'+(p.estado!=='respondida'?'<button class="btn sm" data-oro="'+esc(p.id)+'">Oré por esto'+(p.oraciones?' · '+(+p.oraciones):'')+'</button>':'')+'<button class="btn sm" data-tog="'+esc(p.id)+'">'+(p.estado==='respondida'?'Volver a orando':'Marcar como respondida')+'</button>'+(isAdmin||(uid&&p.autor===uid)?'<button class="btn sm" type="button" data-pedit="'+esc(p.id)+'">Editar</button>':'')+'<button class="btn sm del adm" data-del="'+esc(p.id)+'">Borrar</button></div></div>').join(''):'<div class="empty">'+(S.filtro==='orando'?'No hay pedidos pendientes.':'Todavía no hay oraciones respondidas.')+'</div>';
+  $('#pList').innerHTML=l.length?l.map(p=>'<div class="item"><div class="card-h" style="margin:0"><div class="who"><span class="av">'+esc(ini(p.persona))+'</span><div><b>'+esc(p.persona)+'</b><div class="meta">'+esc(p.fecha?fmtLargo(p.fecha):'')+(p.privada?'<span class="pill priv" title="Solo la ven los administradores y quien la escribió">🔒 Privada</span>':'')+'</div></div></div>'+(p.estado==='respondida'?'<span class="pill">Respondida'+(p.fechaResp?' el '+esc(fmtCorto(p.fechaResp)):'')+'</span>':'')+'</div><p>'+esc(p.pedido)+'</p>'+(p.testimonio?'<div class="testi"><b>Testimonio</b><p>'+esc(p.testimonio)+'</p></div>':'')+(abierto===p.id?'<div class="fs" style="margin:0 0 10px"><textarea id="tTxt" placeholder="¿Cómo respondió el Señor? (opcional)"></textarea><div class="acts"><button class="btn sm pri" data-resp="'+esc(p.id)+'">Guardar como respondida</button><button class="btn sm" data-cancel="1">Cancelar</button></div></div>':'')+'<div class="acts">'+(p.estado!=='respondida'?'<button class="btn sm" data-oro="'+esc(p.id)+'">Oré por esto'+(p.oraciones?' · '+(+p.oraciones):'')+'</button>':'')+'<button class="btn sm" data-tog="'+esc(p.id)+'">'+(p.estado==='respondida'?'Volver a orando':'Marcar como respondida')+'</button>'+(isAdmin||(uid&&p.autor===uid)?'<button class="btn sm" type="button" data-pedit="'+esc(p.id)+'">Editar</button>':'')+'<button class="btn sm del adm" data-del="'+esc(p.id)+'">Borrar</button></div></div>').join(''):'<div class="empty">'+(S.filtro==='orando'?'No hay pedidos pendientes.':'Todavía no hay oraciones respondidas.')+'</div>';
   $('#pFil').querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c.dataset.f===S.filtro));
-  $('#pShare').href=wa('*Peticiones de oración, '+(S.cfg.nombre||'Unidos en Fe')+'*\n\n'+(pend.map(p=>'• '+p.persona+': '+p.pedido).join('\n')||'No hay pedidos pendientes.')+'\n\n«Orad unos por otros». Santiago 5:16');
+  $('#pShare').href=wa('*Peticiones de oración, '+(S.cfg.nombre||'Unidos en Fe')+'*\n\n'+(pend.filter(p=>!p.privada).map(p=>'• '+p.persona+': '+p.pedido).join('\n')||'No hay pedidos pendientes.')+'\n\n«Orad unos por otros». Santiago 5:16');
 }
 $('#pFil').onclick=e=>{const c=e.target.closest('button');if(c){S.filtro=c.dataset.f;renderOra()}};
-$('#fPet').onsubmit=async e=>{e.preventDefault();if(!db)return;try{await db.collection('peticiones').add({persona:$('#pPer').value.trim(),pedido:$('#pTxt').value.trim(),fecha:ymd(new Date()),estado:'orando',autor:uid||'',creado:Date.now()});e.target.reset();S.filtro='orando';toast('Petición agregada')}catch(err){toast('No se pudo guardar')}};
+$('#fPet').onsubmit=async e=>{e.preventDefault();if(!db)return;const priv=petVis==='priv';try{const dat={persona:$('#pPer').value.trim(),pedido:$('#pTxt').value.trim(),fecha:ymd(new Date()),estado:'orando',autor:uid||'',creado:Date.now()};if(priv)dat.privada=true;await db.collection(priv?'peticiones_priv':'peticiones').add(dat);e.target.reset();setVis('grupo');S.filtro='orando';toast(priv?'Petición privada agregada: solo la ven los administradores':'Petición agregada')}catch(err){toast('No se pudo guardar')}};
 let abierto=null;
 $('#pList').onclick=async e=>{const t=e.target.closest('[data-tog]'),d=e.target.closest('[data-del]'),o=e.target.closest('[data-oro]'),rs=e.target.closest('[data-resp]');
   if(e.target.closest('[data-cancel]')){abierto=null;renderOra();return}
   if(!db)return;
-  if(o){const p=S.peticiones.find(x=>x.id===o.dataset.oro);o.disabled=true;try{await db.doc('peticiones/'+p.id).update({oraciones:(+p.oraciones||0)+1});toast('Amén')}catch(err){toast('No se pudo guardar');o.disabled=false}return}
-  if(rs){const id=rs.dataset.resp;try{await db.doc('peticiones/'+id).update({estado:'respondida',fechaResp:ymd(new Date()),testimonio:($('#tTxt')?.value||'').trim()});abierto=null;toast('¡Gloria a Dios!')}catch(err){toast('No se pudo guardar')}return}
-  if(t){const p=S.peticiones.find(x=>x.id===t.dataset.tog);if(p.estado!=='respondida'){abierto=p.id;renderOra();$('#tTxt')?.focus();return}try{await db.doc('peticiones/'+p.id).update({estado:'orando',fechaResp:''})}catch(err){toast('No se pudo guardar')}}
-  if(d){if(d.dataset.ok!=='1'){d.dataset.ok='1';d.textContent='¿Seguro? Tocá de nuevo';return}try{await db.doc('peticiones/'+d.dataset.del).delete()}catch(err){toast('No se pudo borrar')}}};
+  if(o){const p=S.peticiones.find(x=>x.id===o.dataset.oro);o.disabled=true;try{await petRef(p.id).update({oraciones:(+p.oraciones||0)+1});toast('Amén')}catch(err){toast('No se pudo guardar');o.disabled=false}return}
+  if(rs){const id=rs.dataset.resp;try{await petRef(id).update({estado:'respondida',fechaResp:ymd(new Date()),testimonio:($('#tTxt')?.value||'').trim()});abierto=null;toast('¡Gloria a Dios!')}catch(err){toast('No se pudo guardar')}return}
+  if(t){const p=S.peticiones.find(x=>x.id===t.dataset.tog);if(p.estado!=='respondida'){abierto=p.id;renderOra();$('#tTxt')?.focus();return}try{await petRef(p.id).update({estado:'orando',fechaResp:''})}catch(err){toast('No se pudo guardar')}}
+  if(d){if(d.dataset.ok!=='1'){d.dataset.ok='1';d.textContent='¿Seguro? Tocá de nuevo';return}try{await petRef(d.dataset.del).delete()}catch(err){toast('No se pudo borrar')}}};
 
 /* enseñanzas */
 $('#eFecha').value=ymd(new Date());
@@ -1141,7 +1144,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
     db.doc('config/grupo').onSnapshot(d=>{ok();if(d.exists)S.cfg={...S.cfg,...d.data()};S.cfgLoaded=true;renderNext();renderAjus();renderAsis()},()=>{});
     db.collection('miembros').onSnapshot(s=>{ok();{const L=list(s);S.miembros=L.filter(m=>m.aprobado!==false);S.pendientes=L.filter(m=>m.aprobado===false)}window.renderPend&&renderPend();S.miemLoaded=true;renderYo();renderInicio();renderAsis();renderMiem()},()=>{});
     db.collection('reuniones').onSnapshot(s=>{ok();S.reuniones={};list(s).forEach(r=>S.reuniones[r.fecha||r.id]=r);renderInicio();renderAsis();renderMiem()},()=>{});
-    db.collection('peticiones').onSnapshot(s=>{ok();S.peticiones=list(s);renderInicio();renderOra()},()=>{});
+    db.collection('peticiones').onSnapshot(s=>{ok();S.petPub=list(s);window.unirPet&&unirPet()},()=>{});
     db.collection('ensenanzas').onSnapshot(s=>{ok();S.ensenanzas=list(s);renderEns()},()=>{});
     db.collection('eventos').onSnapshot(s=>{S.eventos=list(s);renderEv()},()=>{});
     db.collection('encuestas').onSnapshot(s=>{S.encuestas=list(s);renderPoll()},()=>{});
@@ -1180,7 +1183,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 {const K={
  pet:{form:'#fPet',btn:'data-pedit',titulo:'Editar petición',list:()=>S.peticiones,
    fill:p=>{$('#pPer').value=p.persona||'';$('#pTxt').value=p.pedido||''},
-   save:async(id)=>db.doc('peticiones/'+id).update({persona:$('#pPer').value.trim(),pedido:$('#pTxt').value.trim()})},
+   save:async(id)=>petRef(id).update({persona:$('#pPer').value.trim(),pedido:$('#pTxt').value.trim()})},
  ens:{form:'#fEns',btn:'data-eedit',titulo:'Editar enseñanza',list:()=>S.ensenanzas,
    fill:x=>{$('#eTit').value=x.titulo||'';$('#eFecha').value=x.fecha||'';$('#eDesc').value=x.desc||'';if($('#eLinks'))$('#eLinks').value=(x.archivos||[]).map(a=>a.url).filter(Boolean).join('\n')},
    save:async(id)=>{const x=S.ensenanzas.find(y=>y.id===id)||{};const patch={titulo:$('#eTit').value.trim(),fecha:$('#eFecha').value,desc:$('#eDesc').value.trim()};
@@ -1454,6 +1457,22 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  $('#pendList').onclick=async e=>{const a=e.target.closest('[data-pok]'),r=e.target.closest('[data-pno]');
    if(a){a.disabled=true;try{await db.doc('miembros/'+a.dataset.pok).update({aprobado:true});toast('¡Aprobado! Ya puede ver el grupo')}catch(err){a.disabled=false;toast('No se pudo aprobar')}return}
    if(r){if(r.dataset.ok!=='1'){r.dataset.ok='1';r.textContent='¿Seguro?';return}try{await db.doc('miembros/'+r.dataset.pno).delete();toast('Pedido rechazado')}catch(err){toast('No se pudo rechazar')}}};
+}
+
+/* peticiones privadas */
+{S.petPub=S.petPub||[];S.petPriv=[];let quien=null,cancelar=null;
+ window.petVis='grupo';
+ window.setVis=v=>{petVis=v;document.querySelectorAll('#pVis button').forEach(b=>{const on=b.dataset.v===v;b.setAttribute('aria-pressed',on);b.setAttribute('aria-checked',on)});
+   $('#pVisAy').textContent=v==='priv'?'Solo la ven los administradores y vos. Para temas delicados.':'La ven todos los hermanos del grupo.'};
+ $('#pVis').onclick=e=>{const b=e.target.closest('button');if(b)setVis(b.dataset.v)};
+ window.petRef=id=>{const p=(S.peticiones||[]).find(x=>x.id===id);return db.doc((p&&p.privada?'peticiones_priv/':'peticiones/')+id)};
+ window.unirPet=()=>{S.peticiones=[...S.petPub,...S.petPriv.map(p=>({...p,privada:true}))];renderInicio();renderOra()};
+ const conectar=()=>{if(!db||!uid||!authUser||!$('#pend').hidden||!S.yoLoaded)return;
+   const k=isAdmin?'admin':'yo:'+uid;if(k===quien)return;quien=k;if(cancelar)cancelar();
+   const q=isAdmin?db.collection('peticiones_priv'):db.collection('peticiones_priv').where('autor','==',uid);
+   cancelar=q.onSnapshot(s=>{S.petPriv=s.docs.map(d=>({id:d.id,...d.data()}));unirPet()},()=>{S.petPriv=[];unirPet()})};
+ setInterval(conectar,1500);
+ const h=$('#fPet h2');new MutationObserver(()=>{$('#pVisBox').hidden=/Editar/.test(h.textContent||'')}).observe(h,{childList:true,characterData:true,subtree:true});
 }
 
 }
