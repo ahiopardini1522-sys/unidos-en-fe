@@ -193,7 +193,7 @@ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 $('#eBus').oninput=()=>renderEns();
 function renderEns(){const q=norm($('#eBus').value.trim());const an=window.eFiltro?eFiltro():null;const l=[...S.ensenanzas].filter(x=>!q||norm(x.titulo+' '+x.desc+' '+(x.archivos||[]).map(a=>a.nombre).join(' ')).includes(q)).filter(x=>!an||an.anio==='todos'||(x.fecha||'').slice(0,4)===an.anio).sort((a,b)=>an&&an.viejas?(a.fecha||'').localeCompare(b.fecha||''):(b.fecha||'').localeCompare(a.fecha||''));window.eInfo&&eInfo(l.length);
   if(q&&!l.length){$('#eList').innerHTML='<div class="empty">No hay enseñanzas que coincidan con la búsqueda.</div>';return}
-  $('#eList').innerHTML=l.length?l.map(x=>'<div class="item"><div class="meta">'+esc(x.fecha?fmtLargo(x.fecha):'')+'</div><h2 style="margin:2px 0 4px">'+esc(x.titulo)+'</h2>'+(x.desc?'<p style="white-space:pre-wrap">'+esc(x.desc)+'</p>':'')+(x.archivos||[]).map(a=>window.archHtml?archHtml(a):'').join('')+'<div style="margin-top:10px"><button class="btn sm adm" type="button" data-eedit="'+esc(x.id)+'">Editar</button> <button class="btn sm del adm" data-edel="'+esc(x.id)+'">Borrar</button></div></div>').join(''):'<div class="empty">Acá van a quedar los estudios del pastor con sus PDF.</div>';
+  $('#eList').innerHTML=l.length?l.map(x=>{const n=(x.archivos||[]).length;return '<button type="button" class="eitem" data-eopen="'+esc(x.id)+'"><span class="eic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg></span><span class="etx"><b>'+esc(x.titulo)+'</b><span class="meta">'+esc([x.fecha?fmtLargo(x.fecha):'',n?n+(n===1?' archivo':' archivos'):''].filter(Boolean).join(' · '))+'</span></span><span class="echev" aria-hidden="true">›</span></button>'}).join(''):'<div class="empty">Acá van a quedar los estudios del pastor con sus PDF.</div>';
 }
 $('#fEns').onsubmit=async e=>{e.preventDefault();if(!db)return;const btn=$('#eBtn');btn.disabled=true;
   const arch=$('#eLinks').value.split('\n').map(x=>x.trim()).filter(x=>/^https:\/\//.test(x)).map((url,i)=>({url,nombre:/drive\.google/.test(url)?'Archivo '+(i+1)+' (Google Drive)':decodeURIComponent(url.split('/').pop().split('?')[0]||'Archivo '+(i+1))}));
@@ -930,5 +930,23 @@ setInterval(()=>{if(!$('#v-inicio').hidden)renderEv()},5000);
      try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'«'+txt+'» '+ref});return}}catch(e){if(e&&e.name==='AbortError')return}
      const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='versiculo.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Imagen guardada en tu celular')},'image/png')}}}
 }
+
+
+/* enseñanzas: lista de títulos y detalle al tocar */
+{const abrir=id=>{const x=S.ensenanzas.find(y=>y.id===id);if(!x)return;
+   const m=document.createElement('div');m.className='modal-v';m.innerHTML='<div class="modal-c ens-det" role="dialog" aria-modal="true" aria-label="'+esc(x.titulo)+'"><button class="x" type="button" aria-label="Cerrar">✕</button>'
+     +'<div class="meta">'+esc(x.fecha?fmtLargo(x.fecha):'')+'</div><h2>'+esc(x.titulo)+'</h2>'
+     +(x.desc?'<p class="edesc">'+esc(x.desc)+'</p>':'')
+     +((x.archivos||[]).length?'<div class="earch"><b class="meta">Archivos</b>'+(x.archivos||[]).map(a=>window.archHtml?archHtml(a):'').join('')+'</div>':'<p class="meta">Esta enseñanza no tiene archivos.</p>')
+     +'<div class="acts adm"><button class="btn sm" type="button" data-eedit="'+esc(x.id)+'">Editar</button><button class="btn sm del" type="button" data-edelm="'+esc(x.id)+'">Borrar</button></div></div>';
+   const cerrar=()=>{m.remove();document.body.style.overflow=''};
+   m.addEventListener('click',async e=>{if(e.target===m||e.target.closest('.x')){cerrar();return}
+     if(e.target.closest('[data-eedit]')){setTimeout(cerrar,0);return}
+     const d=e.target.closest('[data-edelm]');if(d){if(d.dataset.ok!=='1'){d.dataset.ok='1';d.textContent='¿Seguro? Tocá de nuevo';return}
+       (x.archivos||[]).filter(a=>a.fid).forEach(a=>{for(let i=0;i<(+a.partes||1);i++)db.doc('archivos/'+a.fid+'_'+i).delete().catch(()=>{})});
+       try{await db.doc('ensenanzas/'+x.id).delete();toast('Enseñanza borrada');cerrar()}catch(err){toast('No se pudo borrar')}}});
+   addEventListener('keydown',function k(e){if(e.key==='Escape'&&document.body.contains(m)&&$('#visor').hidden){cerrar();removeEventListener('keydown',k)}});
+   document.body.appendChild(m);document.body.style.overflow='hidden'};
+ $('#eList').addEventListener('click',e=>{const b=e.target.closest('[data-eopen]');if(b)abrir(b.dataset.eopen)})}
 
 }
