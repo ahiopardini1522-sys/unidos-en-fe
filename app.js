@@ -206,7 +206,7 @@ $('#eList').onclick=async e=>{const d=e.target.closest('[data-edel]');if(!d||!db
 /* miembros */
 function renderMiem(){const ms=[...S.miembros].sort((a,b)=>a.nombre.localeCompare(b.nombre));$('#mSub').textContent=ms.length+(ms.length===1?' persona':' personas')+' en el grupo';
   $('#mList').innerHTML=ms.length?ms.map(m=>{const s=statsDe(m);const warn=s.falta>=2;const pc=s.total?Math.round(s.vino/s.total*100):0;
-    return '<tr><td><div class="who"><span class="av">'+esc(ini(m.nombre))+'</span><div><b>'+esc(m.nombre)+'</b><div class="meta">'+[m.pais?PA(m.pais)[1]:'',isAdmin?m.tel:'',m.cumple?'Cumple el '+m.cumple:''].filter(Boolean).map(esc).join(' · ')+'</div></div></div></td><td class="hide-s">'+(s.total?'<div class="bar"><i style="width:'+pc+'%"></i></div><div class="meta">'+s.vino+' de '+s.total+'</div>':'<span class="meta">—</span>')+'</td><td>'+(warn?'<span class="pill warn">Falta hace '+s.falta+'</span>':s.total?'<span class="pill">Al día</span>':'<span class="meta">Nuevo</span>')+'</td><td style="text-align:right"><div class="acts" style="justify-content:flex-end">'+(m.tel&&isAdmin?'<a class="btn sm" target="_blank" rel="noopener" href="'+esc(wa('¡Hola '+m.nombre+'! ',m.tel))+'">WhatsApp</a>':'')+(m.id===uid?'<span class="pill">Vos</span>':'')+'<button class="btn sm adm" data-medit="'+esc(m.id)+'">Editar</button><button class="btn sm del adm" data-mdel="'+esc(m.id)+'">Quitar</button></div></td></tr>'}).join(''):'<tr><td colspan="4"><div class="empty">Agregá a las personas del grupo con el formulario.</div></td></tr>';
+    return '<tr data-mid="'+esc(m.id)+'"><td><div class="who"><span class="av">'+esc(ini(m.nombre))+'</span><div><b>'+esc(m.nombre)+'</b><div class="meta">'+[m.pais?PA(m.pais)[1]:'',isAdmin?m.tel:'',m.cumple?'Cumple el '+m.cumple:''].filter(Boolean).map(esc).join(' · ')+'</div></div></div></td><td class="hide-s">'+(s.total?'<div class="bar"><i style="width:'+pc+'%"></i></div><div class="meta">'+s.vino+' de '+s.total+'</div>':'<span class="meta">—</span>')+'</td><td>'+(warn?'<span class="pill warn">Falta hace '+s.falta+'</span>':s.total?'<span class="pill">Al día</span>':'<span class="meta">Nuevo</span>')+'</td><td style="text-align:right"><div class="acts" style="justify-content:flex-end">'+(m.tel&&isAdmin?'<a class="btn sm" target="_blank" rel="noopener" href="'+esc(wa('¡Hola '+m.nombre+'! ',m.tel))+'">WhatsApp</a>':'')+(m.id===uid?'<span class="pill">Vos</span>':'')+'<button class="btn sm adm" data-medit="'+esc(m.id)+'">Editar</button><button class="btn sm del adm" data-mdel="'+esc(m.id)+'">Quitar</button></div></td></tr>'}).join(''):'<tr><td colspan="4"><div class="empty">Agregá a las personas del grupo con el formulario.</div></td></tr>';
   $('#dlMiem').innerHTML=ms.map(m=>'<option value="'+esc(m.nombre)+'">').join('');
 }
 let editId=null;
@@ -817,5 +817,118 @@ setInterval(()=>{if(!$('#v-inicio').hidden)renderEv()},5000);
    bar.querySelector('button').onclick=()=>bar.remove();bar.querySelector('a').addEventListener('click',()=>setTimeout(()=>bar.remove(),400));document.body.appendChild(bar);
    try{location.href=meetLink(m)}catch(e){}};
  setInterval(ir,400);addEventListener('hashchange',()=>{hecho=false;ir()})}
+
+/* ===== Mejoras de comodidad y belleza ===== */
+{const SV=(p,c)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(c?' class="'+c+'"':'')+'>'+p+'</svg>';
+ const P={ora:'<path d="M12 21s-7-4.4-7-10.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 16.6 12 21 12 21z"/>',meet:'<rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l7-4v12l-7-4"/>',
+  ens:'<path d="M2 5h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>',lect:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+  asis:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/>',miem:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+  agenda:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',inv:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+  mas:'<path d="M12 5v14M5 12h14"/>',refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',img:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',
+  wa:'<path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/>',casa:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',menu:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
+ const ir=v=>{location.hash=v;show(v);window.scrollTo({top:0})};
+
+ // 1. accesos rápidos
+ const top=document.querySelector('#v-inicio .top-row');
+ if(top){const nav=document.createElement('nav');nav.className='accesos';nav.setAttribute('aria-label','Accesos rápidos');
+  [['ora','Pedir oración',()=>{ir('ora');setTimeout(()=>abrirHoja('#fPet'),350)}],['meet','Entrar al Meet',()=>$('#meetBtn').click()],['ens','Enseñanzas',()=>ir('ens')],['lect','Mi lectura',()=>{ir('ens');setTimeout(()=>$('#plBox')?.scrollIntoView({behavior:'smooth',block:'start'}),300)}],
+   ['asis','Asistencia',()=>ir('asis')],['miem','Miembros',()=>ir('miem')],['agenda','Agenda',()=>$('#evList')?.closest('.card')?.scrollIntoView({behavior:'smooth',block:'start'})],['inv','Invitar',()=>document.querySelector('.invite')?.click()]]
+  .forEach(([k,t,fn])=>{const b=document.createElement('button');b.type='button';b.className='acceso';b.innerHTML='<span class="ic">'+SV(P[k])+'</span>'+t;b.onclick=fn;nav.appendChild(b)});
+  top.after(nav)}
+
+ // 2. tamaño de letra
+ const letra=v=>{document.documentElement.dataset.letra=v;try{localStorage.setItem('ufe-letra',v)}catch(e){}document.querySelectorAll('.aa button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===v))};
+ let lt='normal';try{lt=localStorage.getItem('ufe-letra')||'normal'}catch(e){}
+ const aaHtml='<div class="aa"><b>Tamaño de letra</b><div class="seg"><button type="button" data-l="normal">Aa</button><button type="button" data-l="grande" style="font-size:16px">Aa</button><button type="button" data-l="muy" style="font-size:19px">Aa</button></div></div>';
+ document.querySelectorAll('.menu,.sidebtns').forEach(m=>m.insertAdjacentHTML('beforeend',aaHtml));
+ document.addEventListener('click',e=>{const b=e.target.closest('.aa button');if(b){e.stopPropagation();letra(b.dataset.l)}},true);letra(lt);
+
+ // 3. formularios en ventanitas (solo celular)
+ const movil=()=>matchMedia('(max-width:820px)').matches;let velo=null;
+ const lugar=new Map();
+ const cerrarHoja=()=>{document.querySelectorAll('.hoja.abierta').forEach(h=>{h.classList.remove('abierta');const ph=lugar.get(h);if(ph&&ph.parentNode){ph.replaceWith(h);lugar.delete(h)}});if(velo){velo.remove();velo=null}document.body.style.overflow=''};
+ window.abrirHoja=sel=>{const f=$(sel);if(!f||!movil())return f&&f.scrollIntoView({behavior:'smooth',block:'start'});cerrarHoja();const ph=document.createComment('hoja');f.before(ph);lugar.set(f,ph);velo=document.createElement('div');velo.className='velo';velo.onclick=cerrarHoja;document.body.append(velo,f);f.classList.add('abierta');document.body.style.overflow='hidden';setTimeout(()=>{const i=f.querySelector('input:not([type=hidden]):not([hidden]),textarea');if(i&&!f.dataset.edit)i.focus({preventScroll:true})},300)};
+ const HOJAS=[['#fPet','ora','Nueva petición'],['#fEns','ens','Nueva enseñanza'],['#fMiem','miem','Agregar miembro']];
+ HOJAS.forEach(([sel,v,txt])=>{const f=$(sel);if(!f)return;f.classList.add('hoja');
+   const x=document.createElement('button');x.type='button';x.className='hoja-cerrar';x.setAttribute('aria-label','Cerrar');x.textContent='✕';x.onclick=cerrarHoja;f.prepend(x);
+   const fab=document.createElement('button');fab.type='button';fab.className='fab'+(f.classList.contains('adm')?' adm':'');fab.innerHTML=SV(P.mas)+txt;fab.dataset.v=v;fab.onclick=()=>abrirHoja(sel);document.body.appendChild(fab);
+   f.addEventListener('reset',()=>setTimeout(cerrarHoja,50));
+   // al tocar «Editar» el formulario se abre solo
+   const h=f.querySelector('h2');const mira=()=>{if(movil()&&(/Editar/.test(h?h.textContent:'')||f.dataset.edit)&&!f.classList.contains('abierta'))abrirHoja(sel)};
+   if(h)new MutationObserver(mira).observe(h,{childList:true,characterData:true,subtree:true});new MutationObserver(mira).observe(f,{attributes:true,attributeFilter:['data-edit']})});
+ const fabs=()=>{const v=(location.hash.slice(1)||'inicio');document.querySelectorAll('body>.fab').forEach(b=>{const sec=$('#v-'+b.dataset.v);b.hidden=!(sec&&!sec.hidden)})};fabs();setInterval(fabs,700);
+ addEventListener('hashchange',()=>{cerrarHoja();setTimeout(fabs,20)});addEventListener('keydown',e=>{if(e.key==='Escape')cerrarHoja()});
+
+ // 4. deslizar para actualizar
+ {const ind=document.createElement('div');ind.className='ptr';ind.innerHTML=SV(P.refresh);document.body.appendChild(ind);let y0=null,dy=0;
+  addEventListener('touchstart',e=>{y0=(window.scrollY<=0&&!document.querySelector('.hoja.abierta,.modal-v,#visor:not([hidden])'))?e.touches[0].clientY:null;dy=0},{passive:true});
+  addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<=0){ind.style.transform='';return}const d=Math.min(dy*.5,90);ind.style.transform='translateY('+(d-60)+'px) rotate('+(d*3)+'deg)';ind.classList.toggle('listo',d>=70)},{passive:true});
+  addEventListener('touchend',()=>{if(y0===null)return;if(dy*.5>=70){ind.style.transform='translateY(20px)';ind.classList.add('listo');setTimeout(()=>location.reload(),350)}else{ind.style.transform='';ind.classList.remove('listo')}y0=null})}
+
+ // ventanas centrales
+ const ventana=html=>{const m=document.createElement('div');m.className='modal-v';m.innerHTML='<div class="modal-c" role="dialog" aria-modal="true"><button class="x" type="button" aria-label="Cerrar">✕</button>'+html+'</div>';
+   const cerrar=()=>{m.remove();document.body.style.overflow=''};m.onclick=e=>{if(e.target===m||e.target.closest('.x'))cerrar()};document.body.appendChild(m);document.body.style.overflow='hidden';return{m,cerrar}};
+
+ // 5. recorrido de bienvenida
+ const PASOS=[[P.casa,'¡Bienvenido a Unidos en Fe!','En el Inicio ves la próxima reunión con su cuenta regresiva, el versículo del día y los avisos del grupo.'],
+   [P.meet,'Entrá a la reunión','Los viernes tocá «Entrar al Meet». Si querés que el celular te avise, tocá «Alarma en mi celular».'],
+   [P.ora,'Oremos unos por otros','En Oración podés pedir oración, orar por los pedidos de los hermanos y compartir cuando Dios responde.'],
+   [P.ens,'La Palabra cada día','En Enseñanzas están los estudios del pastor, tu plan de lectura de la Biblia y tus versículos favoritos.'],
+   [P.menu,'Tu perfil','Tocá el círculo de arriba a la derecha para tus datos, el modo oscuro, el tamaño de letra y cerrar sesión.']];
+ window.verRecorrido=()=>{let i=0;const v=ventana('<div class="tour"></div>');const t=v.m.querySelector('.tour');
+   const pinta=()=>{const[ic,h,p]=PASOS[i];t.innerHTML='<div class="tour-ic">'+SV(ic)+'</div><h2>'+h+'</h2><p>'+p+'</p><div class="puntos">'+PASOS.map((_,k)=>'<i class="'+(k===i?'on':'')+'"></i>').join('')+'</div><div class="acts">'+(i<PASOS.length-1?'<button class="btn" type="button" data-s="saltar">Saltar</button><button class="btn pri" type="button" data-s="sig">Siguiente</button>':'<button class="btn pri" type="button" data-s="fin">¡Empezar!</button>')+'</div>'};
+   t.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;if(b.dataset.s==='sig'){i++;pinta()}else v.cerrar()};pinta();try{localStorage.setItem('ufe-tour','1')}catch(e){}};
+ {let visto=false;try{visto=!!localStorage.getItem('ufe-tour')}catch(e){visto=true}
+  if(!visto){const iv=setInterval(()=>{if(authUser&&S.yoLoaded&&$('#pend').hidden&&$('#login').hidden&&S.cfgLoaded){clearInterval(iv);setTimeout(verRecorrido,900)}},800)}}
+ document.querySelectorAll('.menu').forEach(m=>{const b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent='Ver la guía de la app';b.onclick=()=>verRecorrido();m.appendChild(b)});
+
+ // 6. perfil de cada hermano
+ $('#mList').addEventListener('click',e=>{if(e.target.closest('button,a,input,select'))return;const tr=e.target.closest('tr[data-mid]');if(!tr)return;
+   const m=S.miembros.find(x=>x.id===tr.dataset.mid);if(!m)return;const s=statsDe(m);const pc=s.total?Math.round(s.vino/s.total*100):0;
+   const tel=(m.tel||'').replace(/[^\d+]/g,'');const pref={AR:'549',PE:'51',BO:'591',BR:'55',CL:'56',CO:'57',EC:'593',MX:'52',PY:'595',UY:'598',VE:'58',US:'1',ES:'34'}[m.pais]||'';
+   const waN=tel.startsWith('+')?tel.slice(1):(pref&&!tel.startsWith(pref)?pref+tel.replace(/^0+/,''):tel);
+   ventana('<div class="perfil"><div class="fotog"'+(m.foto?' style="background-image:url(&quot;'+esc(m.foto)+'&quot;)"':'')+'>'+(m.foto?'':esc(ini(m.nombre)))+'</div><h2>'+esc(m.nombre)+'</h2><div class="meta">'+esc(m.pais?PA(m.pais)[1]:'')+'</div>'
+     +'<div class="datos">'+(m.cumple?'<div class="dato"><span>Cumpleaños</span><b>'+esc(m.cumple)+'</b></div>':'')+'<div class="dato"><span>Asistencia</span><b>'+(s.total?s.vino+' de '+s.total+' ('+pc+'%)':'Sin registros todavía')+'</b></div>'
+     +(m.pais?'<div class="dato"><span>Su hora ahora</span><b>'+esc(horaEn(Date.now(),m.pais))+' h</b></div>':'')+'</div>'
+     +'<div class="acts">'+(isAdmin&&waN?'<a class="btn pri" href="https://wa.me/'+esc(waN)+'" target="_blank" rel="noopener">'+SV(P.wa)+' Escribirle por WhatsApp</a>':'')+'<a class="btn" href="'+wa('Querido/a '+m.nombre+', te estoy recordando en oración. ¡Dios te bendiga! 🙏')+'" target="_blank" rel="noopener">Mandarle una bendición</a></div></div>')});
+
+ // 7. luz del cielo según la hora
+ {const head=$('#v-inicio>.head');const luz=document.createElement('div');luz.className='luz';head.prepend(luz);
+  const tono=()=>{const h=new Date().getHours();const o=document.documentElement.dataset.theme==='dark';luz.className='luz'+(o?'':h>=6&&h<9?' amanecer':h>=11&&h<15?' mediodia':'')};tono();setInterval(tono,300000);
+  new MutationObserver(tono).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}
+
+ // 8. fecha tipo calendario en la próxima reunión
+ {const cal=document.createElement('div');cal.className='fcal';cal.setAttribute('aria-hidden','true');const w=$('#nWhen');w.before(cal);
+  const pinta=()=>{const p=proximas()[0];if(!p){cal.hidden=true;return}cal.hidden=false;const tz=PA(miPais)[2];
+    const k=fmtEn(p.t,tz,{month:'short'}).replace('.','')+'|'+fmtEn(p.t,tz,{day:'numeric'})+'|'+fmtEn(p.t,tz,{weekday:'short'}).replace('.','');if(cal.dataset.k===k)return;cal.dataset.k=k;const[a,b,c]=k.split('|');cal.innerHTML='<div class="m">'+esc(a)+'</div><div class="d">'+esc(b)+'</div><div class="w">'+esc(c)+'</div>'};
+  pinta();setInterval(pinta,5000)}
+
+ // 9. animaciones suaves al cambiar de sección (las tarjetas aparecen de a poco)
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const entra=()=>{const sec=document.querySelector('main section:not([hidden])');if(!sec)return;
+   [...sec.querySelectorAll(':scope>.card,:scope>.g>.card,:scope>.g>*>.card,:scope>.kpis>.kpi,:scope>.accesos,:scope>.resumen,:scope>.top-row>*')].slice(0,12).forEach((c,i)=>{if(c.classList.contains('hoja'))return;c.classList.remove('entra');void c.offsetWidth;c.style.animationDelay=Math.min(i*50,400)+'ms';c.classList.add('entra')})};
+  addEventListener('hashchange',()=>setTimeout(entra,10));setTimeout(entra,50)}
+
+ // 10. fotos de los hermanos en la agenda (cumpleaños)
+ setInterval(()=>{document.querySelectorAll('#evList .ag-ic.cum').forEach(ic=>{const b=ic.parentElement.querySelector('b');const n=(b&&b.textContent||'').replace(/^Cumpleaños de /,'').trim().toLowerCase();const m=S.miembros.find(x=>(x.nombre||'').trim().toLowerCase()===n);
+   if(m&&m.foto&&!ic.classList.contains('foto')){ic.classList.add('foto');ic.style.backgroundImage='url("'+m.foto+'")';ic.innerHTML=''}})},1500);
+
+ // 11. versículo como imagen para compartir
+ {const vbt=$('.vbt');if(vbt){const b=document.createElement('button');b.type='button';b.id='vImg';b.innerHTML=SV(P.img,'ico')+' Imagen';b.setAttribute('aria-label','Compartir el versículo como imagen');vbt.prepend(b);
+  const lineas=(x,txt,max)=>{const w=txt.split(' ');const L=[];let l='';w.forEach(p=>{const t=l?l+' '+p:p;if(x.measureText(t).width>max&&l){L.push(l);l=p}else l=t});if(l)L.push(l);return L};
+  b.onclick=async()=>{const txt=($('#vTxt').textContent||'').replace(/^«|»$/g,'').trim();const ref=($('#vRef').textContent||'').split(' · ')[0];if(!txt)return;
+   try{await document.fonts.ready}catch(e){}
+   const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#2c4213');g.addColorStop(.55,'#1e3011');g.addColorStop(1,'#141d0d');x.fillStyle=g;x.fillRect(0,0,W,H);
+   const r=x.createRadialGradient(W*.82,H*.08,10,W*.82,H*.08,W*.9);r.addColorStop(0,'rgba(216,179,90,.35)');r.addColorStop(1,'rgba(216,179,90,0)');x.fillStyle=r;x.fillRect(0,0,W,H);
+   x.strokeStyle='rgba(216,179,90,.55)';x.lineWidth=3;x.strokeRect(50,50,W-100,H-100);
+   x.fillStyle='#d8b35a';x.fillRect(W/2-6,150,12,80);x.fillRect(W/2-30,172,60,12);
+   x.fillStyle='#f6f1e2';let fs=64;x.textAlign='center';let L;do{x.font='italic '+fs+'px Lora, Georgia, serif';L=lineas(x,'«'+txt+'»',W-220);fs-=4}while(L.length*fs*1.45>H-620&&fs>36);
+   const lh=(fs+4)*1.42;let y=H/2-(L.length*lh)/2+lh*.6;L.forEach(l=>{x.fillText(l,W/2,y);y+=lh});
+   x.font='700 42px Manrope, system-ui, sans-serif';x.fillStyle='#d8b35a';x.fillText(ref,W/2,y+40);
+   x.font='600 30px Manrope, system-ui, sans-serif';x.fillStyle='rgba(241,243,234,.75)';x.fillText('Ministerio '+(S.cfg.nombre||'Unidos en Fe'),W/2,H-110);
+   c.toBlob(async bl=>{const f=new File([bl],'versiculo.png',{type:'image/png'});
+     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'«'+txt+'» '+ref});return}}catch(e){if(e&&e.name==='AbortError')return}
+     const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='versiculo.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Imagen guardada en tu celular')},'image/png')}}}
+}
 
 }

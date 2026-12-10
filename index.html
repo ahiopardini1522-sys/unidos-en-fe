@@ -663,6 +663,79 @@ input::placeholder,textarea::placeholder{color:var(--soft);opacity:.65;font-weig
 .tkprev{width:64px;height:64px;flex:none;border-radius:12px;background:var(--tint) center/contain no-repeat;border:1px dashed var(--line)}
 .tkprev.redondo{border-radius:50%;background-color:#000}
 .tkprev.con{border-style:solid}
+/* ===== Mejoras de comodidad y belleza ===== */
+/* 1. accesos rápidos */
+#v-inicio>.accesos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px}
+@media(min-width:821px){#v-inicio>.accesos{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.acceso{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--ink);font-size:12.5px;font-weight:700;text-align:center;cursor:pointer;line-height:1.2}
+.acceso .ic{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:var(--surf);border:1px solid var(--line);color:var(--olive);box-shadow:var(--sh);transition:transform .15s,background .15s}
+.acceso .ic svg{width:25px;height:25px}
+.acceso:hover .ic{border-color:var(--olive)}
+.acceso:active .ic{transform:scale(.92);background:var(--tint)}
+.acceso:focus-visible .ic{outline:3px solid var(--olive);outline-offset:2px}
+/* 2. tamaño de letra */
+.aa{display:grid;gap:6px;padding:4px 2px}.aa b{font-size:13px;color:var(--soft)}
+.aa .seg button{min-width:0}
+.sidebtns .aa{padding:8px 10px}.sidebtns .aa b{color:#cfd8c3;font-size:12px}.sidebtns .aa .seg{background:rgba(255,255,255,.08)!important;border-color:transparent!important}.sidebtns .aa .seg button{color:#e8eedf!important;background:transparent!important}.sidebtns .aa .seg button[aria-pressed=true]{background:rgba(255,255,255,.2)!important;color:#fff!important}
+html[data-letra=grande]{zoom:1.12}html[data-letra=muy]{zoom:1.25}
+/* 3. formularios en ventanitas (celular) */
+.fab{display:none}
+@media(max-width:820px){
+ .hoja{display:none!important}
+ .hoja.abierta{display:block!important;position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;z-index:62;margin:0!important;border-radius:24px 24px 0 0!important;padding-top:28px!important;box-shadow:0 -20px 50px rgba(0,0,0,.3);animation:subirHoja .28s cubic-bezier(.2,.8,.2,1) both;overscroll-behavior:contain}
+ .hoja.abierta::before{content:"";position:absolute;top:10px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:var(--line)}
+ .hoja-cerrar{display:none}
+ .hoja.abierta .hoja-cerrar{display:grid;position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:0;background:var(--tint);color:var(--ink);place-items:center;cursor:pointer;font-size:18px}
+ .velo{position:fixed;inset:0;z-index:61;background:rgba(10,14,8,.5);animation:fundir .2s both}
+ .fab{display:inline-flex;position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:20;align-items:center;gap:8px;min-height:52px;padding:0 20px 0 16px;border-radius:18px;border:0;background:var(--olive);color:#fff;font:inherit;font-weight:800;font-size:15px;box-shadow:0 12px 26px -8px rgba(0,0,0,.45);cursor:pointer}
+ :root[data-theme=dark] .fab{color:#10160b}
+ .fab svg{width:22px;height:22px}
+ .fab:active{transform:scale(.95)}
+}
+@keyframes subirHoja{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes fundir{from{opacity:0}to{opacity:1}}
+/* 4. deslizar para actualizar */
+.ptr{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));z-index:70;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:var(--surf);box-shadow:0 6px 18px rgba(0,0,0,.2);display:grid;place-items:center;color:var(--olive);transform:translateY(-70px);transition:transform .2s;pointer-events:none}
+.ptr svg{width:22px;height:22px}.ptr.listo svg{animation:giro .8s linear infinite}
+/* 5 y 6. ventanas centrales: bienvenida y perfil */
+.modal-v{position:fixed;inset:0;z-index:80;display:grid;place-items:end center;background:rgba(10,14,8,.55);padding:0;animation:fundir .2s both}
+@media(min-width:700px){.modal-v{place-items:center;padding:20px}}
+.modal-c{background:var(--surf);color:var(--ink);width:100%;max-width:440px;border-radius:24px 24px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));position:relative;animation:subirHoja .28s cubic-bezier(.2,.8,.2,1) both;max-height:90vh;overflow:auto}
+@media(min-width:700px){.modal-c{border-radius:24px}}
+.modal-c .x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:0;background:var(--tint);color:var(--ink);cursor:pointer;font-size:18px}
+.tour-ic{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;background:var(--tint);color:var(--olive);margin:0 auto 14px}.tour-ic svg{width:36px;height:36px}
+.tour h2{text-align:center;font-size:21px!important;margin-bottom:8px}.tour p{text-align:center;color:var(--soft);margin:0 0 18px;line-height:1.55}
+.tour .puntos{display:flex;justify-content:center;gap:7px;margin-bottom:18px}.tour .puntos i{width:8px;height:8px;border-radius:4px;background:var(--line);transition:width .2s}.tour .puntos i.on{width:22px;background:var(--olive)}
+.tour .acts{display:flex;gap:10px}.tour .acts .btn{flex:1;min-height:48px}
+.perfil{text-align:center}
+.perfil .fotog{width:112px;height:112px;border-radius:50%;margin:0 auto 12px;background:var(--olive) center/cover no-repeat;color:#fff;display:grid;place-items:center;font-size:38px;font-weight:800;box-shadow:0 0 0 4px var(--surf),0 0 0 6px var(--gold)}
+.perfil h2{font-size:22px!important;margin-bottom:4px}
+.perfil .datos{display:grid;gap:8px;margin:18px 0;text-align:left}
+.perfil .dato{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:12px;background:var(--tint);font-size:14px}.perfil .dato span{color:var(--soft)}
+.perfil .acts{display:grid;gap:8px}
+#mList tr[data-mid]{cursor:pointer}
+#mList tr[data-mid]:hover td{background:var(--tint)}
+/* 7. luz del cielo según la hora */
+#v-inicio>.head .luz{position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:0;transition:opacity 2s;border-radius:inherit}
+#v-inicio>.head .luz.amanecer{background:linear-gradient(180deg,rgba(255,190,160,.35),rgba(255,226,180,.12) 60%,transparent);opacity:1}
+#v-inicio>.head .luz.mediodia{background:radial-gradient(60% 80% at 85% 0%,rgba(255,250,220,.45),transparent 70%);opacity:1}
+/* 8. tarjeta de la reunión */
+.fcal{float:left;width:62px;margin:2px 14px 4px 0;border-radius:14px;overflow:hidden;text-align:center;background:var(--surf);border:1px solid var(--line);box-shadow:var(--sh)}
+.fcal .m{background:var(--olive);color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;padding:4px 0;text-transform:uppercase}
+:root[data-theme=dark] .fcal .m{color:#10160b}
+.fcal .d{font-size:26px;font-weight:800;line-height:1.1;padding:4px 0 0}.fcal .w{font-size:11px;color:var(--soft);font-weight:700;padding-bottom:5px;text-transform:capitalize}
+#meetBtn{min-height:52px!important;font-size:16px!important}
+/* 9. animaciones suaves */
+@media(prefers-reduced-motion:no-preference){
+ .entra{animation:entraCard .45s cubic-bezier(.2,.8,.2,1) both}
+ @keyframes entraCard{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+ .btn:active,.seg button:active{transform:scale(.97)}
+}
+/* 10. fotos de los hermanos */
+#mList .av{width:44px;height:44px;box-shadow:0 0 0 2px var(--surf),0 0 0 4px color-mix(in srgb,var(--olive) 45%,transparent)}
+.ag-ic.foto{background-size:cover!important;background-position:center!important;border-radius:50%!important;box-shadow:0 0 0 2px var(--surf),0 0 0 4px #e8a25a}
+/* 11. versículo como imagen */
+.vbt{display:inline-flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
