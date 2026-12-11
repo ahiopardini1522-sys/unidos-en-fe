@@ -949,4 +949,53 @@ setInterval(()=>{if(!$('#v-inicio').hidden)renderEv()},5000);
    document.body.appendChild(m);document.body.style.overflow='hidden'};
  $('#eList').addEventListener('click',e=>{const b=e.target.closest('[data-eopen]');if(b)abrir(b.dataset.eopen)})}
 
+/* ===== Mejoras visuales 2 ===== */
+{const SVG=(vb,inner,cls)=>'<svg class="'+cls+'" viewBox="'+vb+'" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">'+inner+'</svg>';
+ const colina='<ellipse cx="60" cy="80" rx="58" ry="12" fill="var(--tint)"/>';
+ const ILUS={
+  ora:colina+'<g stroke="#d8b35a" stroke-width="2"><path d="M60 8v8M38 16l5 6M82 16l-5 6M28 34h7M85 34h7"/></g><path d="M60 70s-24-14-24-32a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 18-24 32-24 32z" fill="var(--olive)" opacity=".9"/><path d="M60 38v14M53 45h14" stroke="#fff" stroke-width="3"/>',
+  ens:colina+'<g stroke="#d8b35a" stroke-width="2"><path d="M60 6v9M40 12l5 7M80 12l-5 7"/></g><path d="M20 30c14-6 28-6 40 2 12-8 26-8 40-2v40c-14-6-28-6-40 2-12-8-26-8-40-2z" fill="var(--surf)" stroke="var(--olive)" stroke-width="3"/><path d="M60 32v40" stroke="var(--olive)" stroke-width="3"/><path d="M28 40c8-2 16-2 24 1M28 49c8-2 16-2 24 1M68 41c8-3 16-3 24-1M68 50c8-3 16-3 24-1" stroke="var(--olive)" stroke-width="2" opacity=".45"/>',
+  miem:colina+'<circle cx="34" cy="34" r="9" fill="var(--olive)" opacity=".55"/><path d="M18 70a16 16 0 0 1 32 0" fill="var(--olive)" opacity=".55"/><circle cx="86" cy="34" r="9" fill="var(--olive)" opacity=".55"/><path d="M70 70a16 16 0 0 1 32 0" fill="var(--olive)" opacity=".55"/><circle cx="60" cy="28" r="11" fill="var(--olive)"/><path d="M40 72a20 20 0 0 1 40 0" fill="var(--olive)"/><path d="M60 4v8M56 8h8" stroke="#d8b35a" stroke-width="2.5"/>',
+  asis:colina+'<rect x="28" y="16" width="64" height="56" rx="10" fill="var(--surf)" stroke="var(--olive)" stroke-width="3"/><path d="M28 32h64" stroke="var(--olive)" stroke-width="3"/><path d="M44 10v12M76 10v12" stroke="var(--olive)" stroke-width="3"/><path d="M47 52l9 9 18-18" stroke="#d8b35a" stroke-width="5"/>'};
+ Object.entries(ILUS).forEach(([v,inner])=>{const hd=document.querySelector('#v-'+v+'>.head');if(!hd)return;const d=document.createElement('div');d.innerHTML=SVG('0 0 120 92',inner,'ilus');const b=hd.querySelector(':scope>.btn,:scope>a.btn');b?b.before(d.firstChild):hd.appendChild(d.firstChild)});
+
+ // 9. vacíos con dibujito según la sección
+ const VAC={pList:ILUS.ora,eList:ILUS.ens,mList:ILUS.miem,fvList:'<path d="M60 14l12 24 26 4-19 18 5 26-24-13-24 13 5-26-19-18 26-4z" fill="#d8b35a" opacity=".85"/>'+colina,
+  anun:colina+'<path d="M30 56V36l44-16v52L30 56z" fill="var(--olive)" opacity=".85"/><path d="M30 36h-8v20h8M40 58l6 16h10l-4-14" fill="var(--olive)" opacity=".6"/><path d="M84 32c6 6 6 18 0 24M92 26c10 10 10 26 0 36" stroke="#d8b35a" stroke-width="3"/>',
+  poll:colina+'<rect x="26" y="44" width="16" height="28" rx="4" fill="var(--olive)" opacity=".5"/><rect x="52" y="26" width="16" height="46" rx="4" fill="var(--olive)"/><rect x="78" y="36" width="16" height="36" rx="4" fill="#d8b35a"/>',
+  testis:ILUS.ora,memo:'<path d="M60 10v60M40 28h40" stroke="#d8b35a" stroke-width="7"/>'+colina,lect:ILUS.ens};
+ const vacios=()=>Object.entries(VAC).forEach(([id,inner])=>{const c=document.getElementById(id);if(!c)return;c.querySelectorAll('.empty:not(.ilu)').forEach(e=>{e.classList.add('ilu');e.insertAdjacentHTML('afterbegin',SVG('0 0 120 92',inner,'ilv'))})});
+ vacios();setInterval(vacios,700);
+
+ // 1. saludo con la foto de cada uno
+ {const h1=$('#hello'),sub=$('#today');if(h1&&sub){const w=document.createElement('div');w.className='saludo';const f=document.createElement('div');f.className='yo-foto';f.hidden=true;const tx=document.createElement('div');h1.before(w);w.append(f,tx);tx.append(h1,sub);
+   setInterval(()=>{const yo=S.yoDoc||(S.miembros||[]).find(m=>m.id===uid);const ft=(yo&&yo.foto)||(authUser&&authUser.photoURL)||'';const nom=(yo&&yo.nombre)||(authUser&&authUser.displayName)||'';
+     if(!ft&&!nom){f.hidden=true;return}f.hidden=false;if(ft){if(f.dataset.u!==ft){f.dataset.u=ft;f.style.backgroundImage='url("'+ft.replace(/"/g,'%22')+'")';f.textContent=''}}else{f.style.backgroundImage='';f.textContent=ini(nom)}},1500)}}
+
+ // 2. adorno del versículo
+ {const bq=$('#vTxt');if(bq){const c=document.createElement('div');c.className='vcruz';c.innerHTML='<svg viewBox="0 0 18 22" aria-hidden="true"><path d="M9 1v20M3 7h12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Palabra para hoy';bq.before(c)}}
+
+ // 3. cuenta regresiva animada y «¡Ya casi empezamos!»
+ {const cnt=$('#count'),nc=$('.nextc');let prev=[];if(nc){const t=document.createElement('span');t.className='casi-tag';t.textContent='¡Ya casi empezamos!';nc.prepend(t)}
+  new MutationObserver(()=>{const bs=[...cnt.querySelectorAll('.count b')];bs.forEach((b,i)=>{if(prev[i]!==undefined&&prev[i]!==b.textContent){b.classList.remove('gira');void b.offsetWidth;b.classList.add('gira')}});prev=bs.map(b=>b.textContent)}).observe(cnt,{childList:true,subtree:true,characterData:true});
+  setInterval(()=>{const p=proximas()[0];const ms=p?p.t-Date.now():-1;nc&&nc.classList.toggle('casi',ms>0&&ms<36e5)},5000)}
+
+ // 4. cumpleaños del día
+ {const box=document.createElement('div');box.id='cumpleHoy';box.hidden=true;const ref=$('#plHoy')||$('#regBanner');ref.before(box);
+  const COL=['#e8a25a','#d8b35a','#e46b8c','#7c9cf0','#79c08a','#b48ce0'];
+  const pinta=()=>{const d=new Date();const k=d.getDate()+'/'+(d.getMonth()+1);const L=(S.miembros||[]).filter(m=>{const r=/^(\d{1,2})\/(\d{1,2})$/.exec(m.cumple||'');return r&&(+r[1])+'/'+(+r[2])===k});
+    const key=L.map(m=>m.id+(m.foto?1:0)).join();if(box.dataset.k===key)return;box.dataset.k=key;box.hidden=!L.length;if(!L.length){box.innerHTML='';return}
+    const m=L[0];const nombres=L.map(x=>x.nombre.split(' ')[0]);const txt=nombres.length>1?nombres.slice(0,-1).join(', ')+' y '+nombres.slice(-1):m.nombre;
+    const conf='<div class="confeti" aria-hidden="true">'+Array.from({length:16},(_,i)=>'<i style="left:'+(4+i*6)+'%;background:'+COL[i%COL.length]+';animation-delay:'+(i*.27%4).toFixed(2)+'s"></i>').join('')+'</div>';
+    const msj='¡Feliz cumpleaños, '+m.nombre.split(' ')[0]+'! 🎂 Que el Señor te bendiga y te guarde (Números 6:24). Te queremos mucho. — '+(S.cfg.nombre||'Unidos en Fe');
+    box.innerHTML='<div class="cumple-hoy">'+conf+'<div class="cf"'+(m.foto?' style="background-image:url(&quot;'+esc(m.foto)+'&quot;)"':'')+'>'+(m.foto?'':esc(ini(m.nombre)))+'</div><div class="ct"><b>¡Hoy cumple años '+esc(txt)+'!</b><span>Mandale un saludo y una bendición.</span></div><a class="btn sm" target="_blank" rel="noopener" href="'+esc(m.tel&&isAdmin?wa(msj,m.tel):wa(msj))+'">Saludar</a></div>'};
+  pinta();setInterval(pinta,3000)}
+
+ // 6 y 7. barrita de oraciones y «¡Dios respondió!»
+ {const dec=()=>{document.querySelectorAll('#pList>.item:not(.dec)').forEach(it=>{it.classList.add('dec');const o=it.querySelector('[data-oro]'),tog=it.querySelector('[data-tog]');const id=(o||tog||{}).dataset;const p=id&&S.peticiones.find(x=>x.id===(id.oro||id.tog));if(!p)return;
+    if(p.estado==='respondida'){it.classList.add('resp');const h=it.querySelector('.card-h');if(h){const pill=h.querySelector(':scope>.pill');const t='<span class="dr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>¡Dios respondió!'+(p.fechaResp?' · '+esc(fmtCorto(p.fechaResp)):'')+'</span>';if(pill)pill.outerHTML=t;else h.insertAdjacentHTML('beforeend',t)}}
+    const n=+p.oraciones||0;const pr=it.querySelector(':scope>p');if(pr&&p.estado!=='respondida')pr.insertAdjacentHTML('afterend','<div class="obar"><div class="b"><i style="width:'+Math.min(100,n*10)+'%"></i></div><span>'+(n?n+(n===1?' oración':' oraciones'):'Sé el primero en orar')+'</span></div>')})};
+  new MutationObserver(dec).observe($('#pList'),{childList:true});dec()}
+}
+
 }
